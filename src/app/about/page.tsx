@@ -1,0 +1,6 @@
+export default function About() {
+  const steps = [["Chọn sự kiện", "Tìm concert theo thành phố, ngày, giá hoặc nghệ sĩ, xem sơ đồ khu vực và số vé còn lại."], ["Giữ vé", "Chọn khu vực và số lượng, vé được giữ trong thời gian giới hạn để bạn thanh toán."], ["Thanh toán", "Quét mã QR chuyển khoản bằng app ngân hàng, hệ thống tự xác nhận khi nhận được tiền."], ["Nhận vé QR", "Mỗi vé có mã QR riêng trong mục Vé của tôi, có thể tải PDF và quét tại cổng."]];
+  return <main className="mx-auto max-w-2xl py-10"><h1 className="mb-2 text-4xl"><span className="text-grad">Về SHOTTIES</span></h1><p className="mb-6 opacity-80">Feel the Beat. Own the Moment. SHOTTIES là nền tảng đặt vé concert và music festival, kết nối khán giả với nhà tổ chức bằng quy trình đặt vé, thanh toán và soát vé rõ ràng.</p>
+    <div className="grid gap-3">{steps.map(([t, d], i) => <div key={t} className="card p-4"><b>{i + 1}. {t}</b><p className="text-sm opacity-80">{d}</p></div>)}</div>
+    <p className="mt-6 text-sm opacity-80">Nhà tổ chức có thể đăng ký tại mục Trở thành Organizer sau khi đăng nhập. Cần hỗ trợ? Xem <a href="/faq" className="text-azure underline">Câu hỏi thường gặp</a> hoặc <a href="/contact" className="text-azure underline">Liên hệ</a>.</p></main>;
+}
