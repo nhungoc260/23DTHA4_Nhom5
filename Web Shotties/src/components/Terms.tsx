@@ -2,6 +2,7 @@
 import { createContext, useContext, useState } from "react";
 const Ctx = createContext({ accepted: true, set: (_: boolean) => {} });
 export const useTerms = () => ({ accepted: useContext(Ctx).accepted });
+/** Gói khu vực chọn vé: khách phải tích đồng ý điều khoản trước khi bấm Mua vé (backend cũng kiểm tra và lưu thời điểm đồng ý). */
 export function TermsProvider({ children }: { children: React.ReactNode }) { const [accepted, set] = useState(false); return <Ctx.Provider value={{ accepted, set }}>{children}</Ctx.Provider>; }
 export function TermsCheckbox() {
   const { accepted, set } = useContext(Ctx);

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { initialOf } from "@/lib/avatar";
+/** Thành phần giao diện dùng chung (không có logic nghiệp vụ). Dùng được ở cả server và client component. */
 export type Tone = "violet" | "pink" | "coral" | "gold" | "teal" | "cyan" | "green" | "red" | "muted";
 const BADGE: Record<Tone, string> = {
   violet: "border-violet/50 bg-violet/20 text-tint-violet", pink: "border-pink/40 bg-pink/15 text-tint-pink", coral: "border-coral/40 bg-coral/15 text-tint-coral",
@@ -9,6 +10,7 @@ const DOT: Record<Tone, string> = { violet: "bg-neon", pink: "bg-pink", coral: "
 export function Badge({ tone = "muted", dot = true, children }: { tone?: Tone; dot?: boolean; children: ReactNode }) {
   return <span className={"badge font-medium " + BADGE[tone]}>{dot && <i aria-hidden="true" className={"h-1.5 w-1.5 rounded-full " + DOT[tone]} />}{children}</span>;
 }
+/** Trạng thái sự kiện: chữ lấy từ nghiệp vụ hiện có, màu chọn theo mức độ cần chú ý. */
 export const EVENT_STATUS: Record<string, [string, Tone]> = {
   DRAFT: ["Bản nháp", "muted"], PENDING_APPROVAL: ["Chờ duyệt", "gold"], APPROVED: ["Đã duyệt", "cyan"], REJECTED: ["Bị từ chối", "red"],
   PUBLISHED: ["Đang mở bán", "teal"], CANCELLED: ["Đã hủy", "red"], COMPLETED: ["Hoàn thành", "violet"] };
@@ -24,6 +26,7 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
     <svg aria-hidden="true" viewBox="0 0 64 64" className="mb-4 h-14 w-14 text-azure/70" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 22a4 4 0 0 0 4-4h40a4 4 0 0 0 4 4v6a4 4 0 0 0 0 8v6a4 4 0 0 0-4 4H12a4 4 0 0 0-4-4v-6a4 4 0 0 0 0-8z" /><path d="M24 18v28" strokeDasharray="3 5" /></svg>
     <p className="display text-2xl">{title}</p>{text && <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>}{action && <div className="mt-4">{action}</div>}</div>;
 }
+/** Thanh các bước đặt vé: người dùng luôn biết mình đang ở đâu. current là chỉ số bước đang làm; vượt quá số bước nghĩa là đã xong hết. */
 export function Steps({ steps, current }: { steps: string[]; current: number }) {
   return <ol aria-label="Các bước đặt vé" className="mx-auto mb-6 flex max-w-xl items-center gap-2">
     {steps.map((s, i) => { const done = i < current, now = i === current;
@@ -33,24 +36,29 @@ export function Steps({ steps, current }: { steps: string[]; current: number }) 
         {i < steps.length - 1 && <span aria-hidden="true" className={"h-px flex-1 " + (done ? "bg-teal/60" : "bg-white/15")} />}</li>; })}</ol>;
 }
 
+/* ---------- Biểu mẫu và khối nội dung dùng chung (hồ sơ, sự kiện, quản trị) ---------- */
 const ICO: Record<string, string> = {
   ok: "M20 6 9 17l-5-5", error: "M12 8v5M12 16.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z", warn: "M12 9v4M12 17v.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z", info: "M12 11v5M12 7.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" };
 export type NoticeTone = "ok" | "error" | "warn" | "info";
 const NOTICE: Record<NoticeTone, string> = {
   ok: "border-ok/40 bg-ok/10 !text-tint-green", error: "border-danger/40 bg-danger/10 !text-tint-red", warn: "border-gold/40 bg-gold/10 !text-tint-gold", info: "border-azure/25 bg-white/5 !text-soft" };
+/** Thông báo trong trang: thành công, lỗi, cảnh báo, ghi chú. Lỗi có role=alert, thành công có role=status (đọc được bằng trình đọc màn hình). */
 export function Notice({ tone = "info", children, className = "", role }: { tone?: NoticeTone; children: ReactNode; className?: string; role?: string }) {
   return <div role={role ?? (tone === "error" ? "alert" : tone === "ok" ? "status" : undefined)} className={"flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm " + NOTICE[tone] + " " + className}>
     <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={ICO[tone]} /></svg><div className="min-w-0">{children}</div></div>;
 }
+/** Một ô nhập: nhãn phía trên, gợi ý phía dưới. Bọc trong label nên bấm vào nhãn là focus vào ô. */
 export function Field({ label, hint, children, className = "" }: { label: ReactNode; hint?: ReactNode; children: ReactNode; className?: string }) {
   return <label className={"grid content-start gap-1.5 text-sm " + className}><span className="font-medium text-soft">{label}</span>{children}{hint && <span className="text-xs text-muted">{hint}</span>}</label>;
 }
 const PANEL_TONE: Record<string, string> = { violet: "bg-violet/25 text-tint-violet", pink: "bg-pink/20 text-tint-pink", teal: "bg-teal/20 text-tint-teal", gold: "bg-gold/20 text-tint-gold", cyan: "bg-cyan/20 text-tint-cyan" };
+/** Khối biểu mẫu có tiêu đề, mô tả và biểu tượng màu. */
 export function Panel({ title, desc, icon, tone = "violet", actions, children, className = "" }: { title: string; desc?: string; icon?: ReactNode; tone?: keyof typeof PANEL_TONE; actions?: ReactNode; children: ReactNode; className?: string }) {
   return <section className={"card p-5 md:p-6 " + className}>
     <header className="mb-4 flex items-start gap-3">{icon && <span aria-hidden="true" className={"flex h-10 w-10 shrink-0 items-center justify-center rounded-xl " + PANEL_TONE[tone]}>{icon}</span>}
       <div className="min-w-0 flex-1"><h2 className="display text-2xl leading-tight">{title}</h2>{desc && <p className="mt-0.5 text-sm text-muted">{desc}</p>}</div>{actions}</header>{children}</section>;
 }
+/** Biểu tượng nét mảnh, dùng chung cho Panel và nút. d là path 24x24. */
 export function Icon({ d, className = "h-5 w-5" }: { d: string; className?: string }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d.split("|").map((x, i) => <path key={i} d={x} />)}</svg>;
 }
@@ -62,6 +70,7 @@ const ROLE: Record<string, [string, Tone]> = { ADMIN: ["Quản trị viên", "go
 export const roleLabel = (r: string) => ROLE[r]?.[0] ?? r;
 export function RoleBadge({ role }: { role: string }) { const [t, tone] = ROLE[role] ?? [role, "muted" as Tone]; return <Badge tone={tone}>{t}</Badge>; }
 const AV: [string, string][] = [["#9A3FEA", "#C45BFF"], ["#FF69B4", "#9A3FEA"], ["#2FB8C9", "#4F5DFF"], ["#D61F9C", "#6B3CF6"], ["#65C9FF", "#9A3FEA"]];
+/** Ảnh đại diện bằng chữ cái đầu; màu cố định theo tên để cùng một người luôn cùng một màu. */
 export function Avatar({ name, size = 40, src }: { name: string; size?: number; src?: string | null }) {
   if (src) return <img src={src} alt="" aria-hidden="true" width={size} height={size} className="inline-block shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
   const ch = initialOf(name), [a, b] = AV[[...(name || "?")].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % AV.length];

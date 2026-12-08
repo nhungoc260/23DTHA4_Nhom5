@@ -4,6 +4,7 @@ import { Notice } from "@/components/ui";
 import { supportEmail } from "@/lib/support";
 export type LegalSection = { id: string; title: string; body: ReactNode };
 const TABS: [string, string][] = [["/terms", "Điều khoản sử dụng"], ["/privacy", "Chính sách bảo mật"], ["/refund-policy", "Chính sách hoàn vé"]];
+/** Khung chung cho các trang pháp lý: tab chuyển trang, mục lục bên trái (cố định khi cuộn), từng mục có số thứ tự, khối liên hệ ở cuối. */
 export function LegalPage({ current, title, intro, sections }: { current: string; title: string; intro: string; sections: LegalSection[] }) {
   const email = supportEmail();
   return <main className="mx-auto max-w-5xl py-8 md:py-10">

@@ -1,7 +1,9 @@
+/* Hai bảng màu. Mặc định là tối; nút trên đầu trang đặt data-theme="light" ở thẻ html.
+   .keep-dark: vùng sân khấu (poster, hero, sơ đồ khu vực, khung camera) luôn giữ bảng màu tối ở cả hai giao diện. */
 :root, [data-theme="light"] .keep-dark, [data-theme="light"] .stage { --c-white:255 255 255; --c-ink:13 7 22; --c-navy:22 13 38; --c-surface:30 19 50; --c-neon:196 91 255; --c-azure:205 176 255; --c-lav:229 181 255; --c-pink:255 105 180; --c-blush:255 182 217; --c-coral:124 155 255; --c-gold:242 229 107; --c-teal:72 214 198; --c-cyan:101 201 255; --c-danger:255 122 144; --c-ok:95 211 154; --c-muted:185 176 201; --c-soft:217 211 238; --c-tint-violet:230 207 255; --c-tint-pink:255 194 224; --c-tint-coral:190 204 255; --c-tint-gold:247 239 163; --c-tint-teal:157 237 227; --c-tint-cyan:181 227 255; --c-tint-green:165 240 203; --c-tint-red:255 184 196; --c-on-accent:6 35 31; --text:#F6F2FF; --card:#140D25; --card2:#150E27; --line:rgba(205,176,255,.14); --edge:205 176 255; color-scheme:dark; }
 [data-theme="light"] { --c-white:36 22 64; --c-ink:246 243 252; --c-navy:255 255 255; --c-surface:255 255 255; --c-neon:139 36 214; --c-azure:100 49 188; --c-lav:123 42 168; --c-pink:184 24 100; --c-blush:168 22 92; --c-coral:47 79 196; --c-gold:106 98 0; --c-teal:10 110 100; --c-cyan:12 100 154; --c-danger:184 28 56; --c-ok:17 108 65; --c-muted:93 81 120; --c-soft:67 54 95; --c-tint-violet:91 33 166; --c-tint-pink:168 22 92; --c-tint-coral:38 62 156; --c-tint-gold:92 85 0; --c-tint-teal:8 98 88; --c-tint-cyan:11 90 140; --c-tint-green:15 97 58; --c-tint-red:165 25 50; --c-on-accent:255 255 255; --text:#241640; --card:#FFFFFF; --card2:#FFFFFF; --line:rgba(84,48,150,.16); --edge:84 48 150; color-scheme:light; }
 [data-theme="light"] .keep-dark, [data-theme="light"] .stage { color:var(--text); }
-
+/* chữ và nền trên khối màu đặc (nút gradient, bong bóng chat, tab đang chọn) vẫn là chữ trắng */
 [data-theme="light"] :is(.bg-gradient-to-br.from-violet, .bg-gradient-to-r.from-violet, .on-color) { --c-white:255 255 255; --c-muted:240 232 255; }
 [data-theme="light"] .bg-white { background-color:#fff; }
 [data-theme="light"] body::before { opacity:.45; }
@@ -12,5 +14,5 @@
 [data-theme="light"] .card { box-shadow:0 10px 28px -22px rgba(60,30,120,.45); }
 [data-theme="light"] .map-surface { background:#140D25; border-radius:1rem; padding:.5rem; }
 [data-theme="light"] .site-footer { background:#EDE7F9; }
-
+/* nút bỏ nền gradient (ghế, nút phụ, tab chưa chọn) dùng màu chữ của trang; :where giữ độ ưu tiên thấp để các lớp text-* vẫn thắng */
 button:where([class*="bg-none"]) { color:var(--text); }

@@ -1,0 +1,54 @@
+{
+  "name": "shotties",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "test": "vitest run",
+    "db:push": "dotenv -e .env.local -- prisma db push",
+    "db:seed": "dotenv -e .env.local -- prisma db seed",
+    "db:demo": "dotenv -e .env.local -- prisma db seed && dotenv -e .env.local -- tsx prisma/demo.ts",
+    "db:ticketbox": "dotenv -e .env.local -- tsx prisma/ticketbox.ts",
+    "db:studio": "dotenv -e .env.local -- prisma studio",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^6.0.0",
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.0.0",
+    "autoprefixer": "^10.4.0",
+    "jose": "^5.9.0",
+    "jsqr": "^1.4.0",
+    "next": "^15.0.0",
+    "nodemailer": "^10.6.1",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
+    "postcss": "^8.4.0",
+    "prisma": "^6.0.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^3.4.0",
+    "typescript": "^5.6.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^11.1.0",
+    "tsx": "^4.19.0",
+    "vitest": "^5.1.1"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

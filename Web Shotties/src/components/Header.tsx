@@ -43,6 +43,7 @@ export function Header() {
 
   return <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/80 backdrop-blur-xl">
     <div className="mx-auto max-w-7xl px-4">
+      {/* một hàng: logo bên trái, tab chính giữa, tài khoản bên phải */}
       <div className="flex h-[4.5rem] items-center justify-between gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" aria-label="SHOTTIES - Trang chủ" className="shrink-0 justify-self-start"><Logo size={46} /></Link>
         <nav aria-label="Chính" className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[.04] p-1 lg:flex">{links.map(tab)}</nav>
@@ -69,6 +70,7 @@ export function Header() {
           <button type="button" aria-label="Mở menu" aria-expanded={open} onClick={() => setOpen(!open)} className="btn-ghost lg:hidden">{open ? "✕" : "☰"}</button>
         </div>
       </div>
+      {/* điện thoại và màn hình hẹp: mọi mục nằm trong một menu */}
       {open && <div className="max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-white/10 py-2 lg:hidden">
         <nav aria-label="Chính" className="flex flex-col gap-1">{links.map(tab)}</nav>
         {me ? <div className="mt-2 border-t border-white/10 pt-2">
