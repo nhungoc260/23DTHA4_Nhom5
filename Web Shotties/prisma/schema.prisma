@@ -1,0 +1,353 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "client"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  ORGANIZER
+  STAFF
+  CUSTOMER
+}
+enum EventStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  EXPIRED
+  CANCELLED
+  REFUNDED
+}
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  NEEDS_REVIEW
+  EXPIRED
+  REFUNDED
+}
+enum TicketStatus {
+  VALID
+  CHECKED_IN
+  CANCELLED
+  REFUNDED
+  INVALID
+}
+
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  name String
+  role Role @default(CUSTOMER)
+  locked Boolean @default(false)
+  passwordHash String?
+  facebookId String? @unique
+  emailUnverified Boolean @default(false)
+  resets PasswordReset[]
+  favorites Favorite[]
+  events Event[] @relation("Organized")
+  assignments StaffAssignment[]
+  checkIns CheckIn[]
+  createdAt DateTime @default(now())
+  bookings Booking[]
+  notifications Notification[]
+  waiting WaitingEntry[]
+  venues Venue[] @relation("VenueCreator")
+  application OrganizerApplication?
+  avatar UserAvatar?
+}
+
+model UserAvatar {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data String
+  updatedAt DateTime @updatedAt
+}
+model Event {
+  id String @id @default(uuid())
+  slug String @unique
+  title String
+  city String
+  startsAt DateTime
+  status EventStatus @default(DRAFT)
+  ticketTypes TicketType[]
+  organizerId String?
+  organizer User? @relation("Organized", fields: [organizerId], references: [id])
+  rejectReason String?
+  posterUrl String?
+  saleStartsAt DateTime?
+  queueEnabled Boolean @default(false)
+  reminderSentAt DateTime?
+  description String?
+  schedule String?
+  rules String?
+  refundPolicy String?
+  bannerUrl String?
+  saleEndsAt DateTime?
+  cancelReason String?
+  genreId String?
+  genre Genre? @relation(fields: [genreId], references: [id])
+  venueId String?
+  venue Venue? @relation(fields: [venueId], references: [id])
+  zones EventZone[]
+  seatMap Json?
+  artists EventArtist[]
+  favorites Favorite[]
+  waiting WaitingEntry[]
+  assignments StaffAssignment[]
+  tickets Ticket[]
+  @@index([status, startsAt])
+}
+model TicketType {
+  id String @id @default(uuid())
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  name String
+  priceVnd Int
+  total Int
+  sold Int @default(0)
+  held Int @default(0)
+  maxPerUser Int @default(4)
+  seatRows Int?
+  seatsPerRow Int?
+  seats Seat[]
+  zoneId String?
+  zone EventZone? @relation(fields: [zoneId], references: [id])
+  bookings Booking[]
+}
+model Booking {
+  id String @id @default(uuid())
+  code String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  ticketTypeId String
+  ticketType TicketType @relation(fields: [ticketTypeId], references: [id])
+  quantity Int
+  totalVnd Int
+  status BookingStatus @default(PENDING)
+  expiresAt DateTime
+  termsAcceptedAt DateTime?
+  createdAt DateTime @default(now())
+  payment Payment?
+  tickets Ticket[]
+  seats Seat[]
+}
+model Payment {
+  id String @id @default(uuid())
+  bookingId String @unique
+  booking Booking @relation(fields: [bookingId], references: [id])
+  amountVnd Int
+  status PaymentStatus @default(PENDING)
+  providerTxId String? @unique
+  note String?
+  updatedAt DateTime @updatedAt
+}
+model Ticket {
+  id String @id @default(uuid())
+  code String @unique
+  qrToken String @unique
+  bookingId String
+  booking Booking @relation(fields: [bookingId], references: [id])
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  status TicketStatus @default(VALID)
+  checkedInAt DateTime?
+  seatLabel String?
+  checkIns CheckIn[]
+}
+
+model CheckIn {
+  id String @id @default(uuid())
+  ticketId String?
+  ticket Ticket? @relation(fields: [ticketId], references: [id])
+  staffId String
+  staff User @relation(fields: [staffId], references: [id])
+  scannedCode String
+  result String
+  at DateTime @default(now())
+}
+model StaffAssignment {
+  id String @id @default(uuid())
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  @@unique([eventId, userId])
+}
+model AuditLog {
+  id String @id @default(uuid())
+  actorId String
+  action String
+  entity String
+  entityId String
+  detail String?
+  at DateTime @default(now())
+}
+
+model WaitingEntry {
+  id String @id @default(uuid())
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  joinedAt DateTime @default(now())
+  admittedAt DateTime?
+  @@unique([eventId, userId])
+  @@index([eventId, joinedAt])
+}
+model Notification {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  title String
+  body String
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+}
+
+enum VenueStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+model Venue {
+  id String @id @default(uuid())
+  name String
+  address String
+  city String
+  capacity Int
+  status VenueStatus @default(PENDING)
+  createdById String
+  createdBy User @relation("VenueCreator", fields: [createdById], references: [id])
+  events Event[]
+  createdAt DateTime @default(now())
+}
+
+model EventZone {
+  id String @id @default(uuid())
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  name String
+  color String
+  capacity Int
+  ticketTypes TicketType[]
+  @@unique([eventId, name])
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  NEEDS_INFO
+}
+model OrganizerApplication {
+  id String @id @default(uuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id])
+  orgName String
+  representative String
+  phone String
+  address String
+  taxCode String?
+  documentUrl String?
+  description String
+  status ApplicationStatus @default(PENDING)
+  note String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Artist {
+  id String @id @default(uuid())
+  slug String @unique
+  name String
+  genre String
+  bio String
+  imageUrl String?
+  events EventArtist[]
+}
+model EventArtist {
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  artistId String
+  artist Artist @relation(fields: [artistId], references: [id])
+  @@id([eventId, artistId])
+}
+
+model PasswordReset {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+}
+model RateLimit {
+  key String @id
+  count Int
+  windowStart DateTime
+}
+model Favorite {
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  createdAt DateTime @default(now())
+  @@id([userId, eventId])
+}
+
+model SystemSetting {
+  key String @id
+  value String
+}
+
+model Genre {
+  id String @id @default(uuid())
+  name String @unique
+  events Event[]
+}
+
+model NewsletterSubscriber {
+  id String @id @default(uuid())
+  email String @unique
+  token String @unique
+  consentAt DateTime @default(now())
+  unsubscribedAt DateTime?
+}
+
+model Seat {
+  id String @id @default(uuid())
+  ticketTypeId String
+  ticketType TicketType @relation(fields: [ticketTypeId], references: [id])
+  row Int
+  number Int
+  label String
+  bookingId String?
+  booking Booking? @relation(fields: [bookingId], references: [id])
+  @@unique([ticketTypeId, label])
+  @@index([bookingId])
+}
+
+model PendingRegistration {
+  id String @id @default(uuid())
+  email String
+  name String
+  passwordHash String
+  tokenHash String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
