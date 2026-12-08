@@ -56,8 +56,8 @@ with sync_playwright() as p:
     # trang thanh toán
     pg.get_by_text("Số tiền").wait_for(); t=pg.inner_text("main"); api=C.get(B+"/api/bookings/"+code).json()
     ck("trang thanh toán hiện mã đơn và số tiền",code in t and "1.000.000đ" in t)
-    ck("trang thanh toán không hiện số tài khoản, tên chủ tài khoản, nhãn tài khoản",all(x not in t for x in ("65914042005","Số tài khoản","SHOTTIES Demo","TEST")),t.replace("\n"," "))
-    q=api["qrUrl"]; ck("ảnh QR: chỉ mã, đúng tài khoản, số tiền, nội dung; không gửi tên",q.startswith("https://img.vietqr.io/image/970423-65914042005-qr_only.png?") and "amount=1000000" in q and "addInfo="+code in q and "accountName" not in q,q)
+    ck("trang thanh toán không hiện số tài khoản, tên chủ tài khoản, nhãn tài khoản",all(x not in t for x in ("1234567890","Số tài khoản","SHOTTIES Demo","TEST")),t.replace("\n"," "))
+    q=api["qrUrl"]; ck("ảnh QR: chỉ mã, đúng tài khoản, số tiền, nội dung; không gửi tên",q.startswith("https://img.vietqr.io/image/970423-1234567890-qr_only.png?") and "amount=1000000" in q and "addInfo="+code in q and "accountName" not in q,q)
     ck("API đơn không có trường số tài khoản hay tên",not {"account","accountName"}&set(api))
     pg.screenshot(path="/tmp/w4_pay_m.png",full_page=True)
     ck("mobile 390px trang thanh toán không tràn ngang",pg.evaluate("document.documentElement.scrollWidth")<=390)
