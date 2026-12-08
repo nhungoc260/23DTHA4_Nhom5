@@ -1,0 +1,12 @@
+PASS khách mua 1 vé (500.000đ)
+PASS thống kê: bán 1 vé, doanh thu 500.000đ | {'sold': 1, 'total': 60, 'revenueVnd': 500000, 'tickets': 1, 'checkedIn': 0}
+PASS thống kê: theo loại vé có tên khu vực
+PASS thống kê: doanh thu theo ngày khớp tổng | [{'label': '07-12', 'value': 500000}]
+PASS thống kê: chưa check-in
+PASS Organizer khác xem thống kê sự kiện này -> 404
+PASS Customer -> 403, chưa đăng nhập -> 401
+PASS sự kiện không tồn tại -> 404
+PASS từ danh sách bấm vào báo cáo sự kiện, hiện doanh thu và loại vé
+PASS báo cáo sự kiện mobile 390px không tràn ngang | 390
+PASS Organizer khác mở trang báo cáo thấy lỗi, không thấy dữ liệu
+TỔNG: 11 kiểm tra, 0 lỗi []

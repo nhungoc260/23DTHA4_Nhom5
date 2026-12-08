@@ -1,0 +1,32 @@
+PASS đăng ký bằng email | {"ok":true}
+PASS đăng ký trùng email bị từ chối
+PASS mật khẩu ngắn bị từ chối
+PASS đăng ký xong đã đăng nhập (Customer) | {'name': 'Người Mới', 'role': 'CUSTOMER', 'avatar': None}
+PASS đăng nhập sai mật khẩu -> 401
+PASS đăng nhập đúng -> 200
+PASS /api/me sau đăng nhập
+PASS quên mật khẩu: có liên kết dev khi chưa cấu hình email
+PASS email không tồn tại: cùng thông báo, không lộ
+PASS đặt lại mật khẩu bằng token
+PASS dùng lại token bị từ chối
+PASS mật khẩu cũ không còn dùng được
+PASS mật khẩu mới dùng được
+PASS quá 5 lần sai bị khóa tạm (429) | [401, 401, 401, 401, 401, 429, 429]
+PASS đăng nhập qua giao diện, menu tài khoản có Đăng xuất
+PASS yêu thích: chưa đăng nhập -> 401
+PASS đơn hàng của người mới: rỗng
+PASS khách cũ thấy đơn của mình (CONFIRMED) | [{'code': 'SHT26DD7402', 'status': 'CONFIRMED', 'paymentStatus': 'SUCCESS', 'event': 'Neon Nights Live', 'eventSlug': 'neon-nights-hcm', 'ti
+PASS người mới không thấy đơn của người khác
+PASS lưu yêu thích | [{'id': '577c7ea9-6d75-4b4e-b4d1-09a699f2c9b5', 'slug': 'neon-nights-hcm', 'title': 'Neon Nights Live', 'city': 'TP.HCM', 'startsAt': '2026-
+PASS bấm lại thì bỏ lưu
+PASS hồ sơ: đổi tên
+PASS đổi mật khẩu sai mật khẩu hiện tại bị từ chối
+PASS đổi mật khẩu đúng
+PASS /events: trang 1 có 3 thẻ và phân trang 1/2 | 3
+PASS /events: trang 2 có 1 sự kiện | 1
+PASS /events: lọc thành phố Huế
+PASS /events: từ khóa không khớp -> trạng thái trống
+PASS /events: lọc giá từ 700.000đ (không còn sự kiện 500.000đ)
+PASS /events: lọc đến ngày (trước 2027) chỉ còn Neon Nights
+PASS /events: sắp xếp bán chạy đưa sự kiện đã bán lên đầu
+TỔNG: 31 kiểm tra, 0 lỗi []

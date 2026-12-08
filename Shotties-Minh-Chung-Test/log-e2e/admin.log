@@ -1,0 +1,50 @@
+PASS customer gọi /api/admin/bookings -> 403
+PASS customer gọi /api/admin/payments -> 403
+PASS customer gọi /api/admin/settings -> 403
+PASS organizer gọi /api/admin/tickets -> 403
+PASS staff gọi /api/admin/checkins -> 403
+PASS organizer gọi /api/admin/staff -> 403
+PASS customer gọi /api/organizer/orders -> 403
+PASS staff gọi /api/organizer/attendees -> 403
+PASS customer gọi /api/staff/events -> 403
+PASS chưa đăng nhập gọi /api/staff/history -> 401
+PASS khách đặt vé sự kiện của Organizer | {"code":"SHTB839681B"}
+PASS thanh toán demo thành công
+PASS admin: tìm đơn theo mã | [{'code': 'SHTB839681B', 'email': 'cust@test.local', 'event': 'Sự kiện thử nghiệm', 'ticketType': 'GA', 'quantity': 1, 'totalVnd': 500000, 'status': '
+PASS admin: tìm không khớp -> rỗng
+PASS admin: lọc thanh toán SUCCESS | [{'id': 'c892c023-ea5a-44fe-b1e1-5f1c309fda9e', 'code': 'SHTB839681B', 'bookingStatus': 'CONFIRMED', 'amountVnd': 500000, 'status': 'SUCCESS', 'provid
+PASS xác nhận thủ công giao dịch SUCCESS bị từ chối (409)
+PASS organizer thấy đơn của sự kiện mình | [{'code': 'SHTB839681B', 'customer': 'Khách Đổi Tên', 'email': 'cust@test.local', 'event': 'Sự kiện thử nghiệm', 'ticketType': 'GA', 'quantity': 1, 't
+PASS organizer khác không thấy đơn đó
+PASS organizer thấy người tham dự | [{'code': 'TK5074B776CF', 'name': 'Khách Đổi Tên', 'email': 'cust@test.local', 'ticketType': 'GA', 'seat': None, 'status': 'VALID', 'checkedInAt': Non
+PASS organizer khác không thấy người tham dự
+PASS organizer khác không xuất CSV được (404)
+PASS organizer xuất CSV được
+PASS hoàn tiền thiếu lý do bị từ chối (400)
+PASS hoàn tiền thành công
+PASS hoàn tiền lần hai bị từ chối (409)
+PASS vé của khách chuyển REFUNDED | REFUNDED
+PASS không tải được PDF vé đã hoàn tiền (400)
+PASS admin: danh sách vé thấy trạng thái REFUNDED
+PASS cài đặt không hợp lệ bị từ chối
+PASS lưu cài đặt
+PASS đơn mới có phí dịch vụ 5% (525.000đ) | 525000
+PASS admin: lịch sử check-in có lượt hợp lệ | 3
+PASS staff thấy lịch sử của mình
+PASS staff thấy sự kiện được phân công, đã check-in >= 1 | [{'id': '577c7ea9-6d75-4b4e-b4d1-09a699f2c9b5', 'title': 'Neon Nights Live', 'city': 'TP.HCM', 'startsAt': '2026-12-19T12:00:00.000Z', 'venue': None, 
+PASS admin thấy Staff và phân công
+FAIL thu hồi phân công
+FAIL Staff nhận thông báo thu hồi
+PASS cron nhắc sự kiện cần secret
+PASS trang /admin/payments hiện giao dịch và nút
+PASS /admin/bookings mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+PASS /admin/tickets mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+PASS /admin/checkins mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+PASS /admin/staff mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+PASS /admin/settings mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+PASS /organizer/orders mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+PASS /organizer/attendees mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+PASS /staff/events mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+PASS /staff/history mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+PASS /about mobile 390px: không tràn ngang, không lỗi JS | (390, [])
+TỔNG: 49 kiểm tra, 2 lỗi ['thu hồi phân công', 'Staff nhận thông báo thu hồi']

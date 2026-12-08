@@ -1,0 +1,42 @@
+PASS lưu nháp | {"id":"2e393eb5-54e9-4395-bfaf-8dbadce2cf00","status":"DRAFT"}
+PASS nháp không hiện ở trang công khai (trang không tìm thấy)
+PASS Organizer khác không xem được bản nháp (404)
+PASS sửa nội dung bản nháp
+PASS gửi duyệt từ bản nháp | {"ok":true,"status":"PENDING_APPROVAL","structureLocked":false}
+PASS đang chờ duyệt: Organizer không sửa được (409)
+PASS Admin từ chối không lý do bị chặn (400)
+PASS Admin từ chối có lý do
+PASS sửa và gửi duyệt lại sau khi bị từ chối
+PASS Admin duyệt và publish
+PASS trang sự kiện hiện giới thiệu, lịch trình, quy định, chính sách
+PASS đặt giờ mở bán trong tương lai (sự kiện đang bán, chưa có đơn)
+PASS trang sự kiện báo giờ mở bán
+PASS chưa đến giờ mở bán: đặt vé bị từ chối | {"error":"Chưa đến giờ mở bán"}
+PASS đặt giờ mở bán trước giờ hiện tại (xóa)
+PASS lưu lại cùng cấu trúc: mã loại vé không đổi
+PASS giờ mở bán sau giờ diễn ra bị từ chối (400)
+PASS khách đặt và thanh toán vé
+PASS đã có đơn: cấu trúc bị khóa
+PASS đổi giá bị bỏ qua, nội dung vẫn được sửa | 200000
+PASS bật hàng chờ: trang sự kiện hiện Hàng chờ ảo
+PASS tắt hàng chờ: không còn Hàng chờ ảo
+PASS Admin ẩn sự kiện
+PASS Admin publish lại
+PASS hủy không lý do bị chặn (400)
+PASS Admin hủy sự kiện có lý do
+PASS sự kiện hủy: trang công khai không còn, không đặt được vé
+PASS vé của khách chuyển CANCELLED | CANCELLED
+PASS khách nhận thông báo sự kiện bị hủy
+PASS Organizer nhận thông báo và không sửa được sự kiện đã hủy (409)
+PASS hủy lần hai bị từ chối (409)
+PASS hoàn tiền đơn của sự kiện đã hủy
+PASS Admin tạo sự kiện: trạng thái APPROVED, không cần duyệt | {"id":"d45f5ba2-da53-4884-b13d-24038458eecb","status":"APPROVED"}
+PASS sự kiện Admin tạo không thuộc Organizer nào
+PASS Admin sửa sự kiện của Organizer qua cùng API
+PASS Customer không tạo được sự kiện (403)
+PASS trang Sửa sự kiện nạp sẵn dữ liệu cũ
+PASS bước 2 có giờ mở bán và hàng chờ ảo
+PASS trang Sửa sự kiện mobile 390px không tràn ngang | 390
+PASS trang Admin có nút Tạo sự kiện và Hủy sự kiện
+PASS trang Admin mobile 390px không tràn ngang
+TỔNG: 41 kiểm tra, 0 lỗi []

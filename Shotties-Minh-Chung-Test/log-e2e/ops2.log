@@ -1,0 +1,20 @@
+PASS Admin chưa bật: Organizer phân công Staff bị từ chối (403)
+PASS Admin bật quyền phân công
+PASS Organizer khác không phân công vào sự kiện của người khác (404)
+PASS không phân công vào sự kiện không phải của mình (404)
+PASS email chưa có vai trò Staff bị từ chối (400)
+PASS phân công Staff vào sự kiện của mình
+PASS danh sách phân công của Organizer | [{'eventId': '34231d1e-b06c-482f-a772-235f053113f5', 'event': 'Sự kiện thử nghiệm', 'userId': '54c56723-1198-40fe-bafd-5c110a58f32a', 'email': 'staff@
+PASS Organizer khác không thấy phân công đó
+PASS Staff thấy sự kiện được phân công
+PASS Organizer khác không thu hồi được (không đổi gì)
+PASS Organizer thu hồi phân công
+PASS có 8 thể loại theo đặc tả | ['Acoustic', 'EDM', 'Hip-hop', 'Indie', 'Music Festival', 'Pop', 'R&B', 'Rock']
+PASS thể loại không tồn tại bị từ chối (400)
+PASS tạo sự kiện có thể loại EDM
+PASS duyệt và publish
+PASS /events?genre=EDM chỉ còn sự kiện EDM
+PASS /events?genre=Pop không có sự kiện nào
+PASS /organizer/staff mobile 390px không tràn ngang | 390
+PASS /events mobile 390px không tràn ngang | 390
+TỔNG: 19 kiểm tra, 0 lỗi []

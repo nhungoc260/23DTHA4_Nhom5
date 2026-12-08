@@ -1,0 +1,20 @@
+PASS trang /terms có nội dung và cảnh báo bản mẫu
+PASS chân trang có liên kết Điều khoản, Bảo mật, Hoàn vé
+PASS trang /privacy có nội dung và cảnh báo bản mẫu
+PASS trang /refund-policy có nội dung và cảnh báo bản mẫu
+PASS đặt vé không có acceptTerms bị từ chối, báo cần đồng ý | {"error":"Bạn cần đồng ý Điều khoản sử dụng và Chính sách hoàn vé"}
+PASS acceptTerms=false bị từ chối
+PASS acceptTerms=true được chấp nhận
+PASS thời điểm đồng ý được lưu vào đơn
+PASS chưa tích đồng ý: nút Mua vé bị khóa
+PASS tích đồng ý: nút Mua vé mở
+PASS chatbot: quá 30 yêu cầu trong 10 phút bị 429 | [429, 429, 429]
+PASS tải ảnh: quá 20 lần mỗi giờ bị 429 | [429, 503]
+PASS POST từ nguồn lạ (Origin khác) bị chặn 403
+PASS POST cùng nguồn không bị chặn
+PASS webhook (miễn kiểm tra Origin) vẫn đến được lớp xác thực khóa (401)
+PASS tiêu đề bảo mật | {'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN', 'permissions-policy': 'camera=(self), microphone=(), geolocation=()'}
+PASS giả lập iPhone: trình duyệt không có BarcodeDetector (đi đường jsQR)
+PASS quét QR bằng camera: vé chuyển CHECKED_IN | CHECKED_IN
+PASS lịch sử Staff ghi lượt quét hợp lệ
+TỔNG: 19 kiểm tra, 0 lỗi []
