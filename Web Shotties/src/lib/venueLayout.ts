@@ -1,3 +1,5 @@
+// Dựng sơ đồ minh họa từ danh sách khu: sân khấu có đường catwalk, khu sàn phía trước, khán đài hai bên và phía sau.
+// Database không lưu vị trí khu, nên vị trí được suy ra: khu giá cao hơn ở gần sân khấu hơn; khu ngồi được đặt thành khán đài.
 export type MapZone = { id: string; name: string; price: number; seated: boolean };
 export type MapShape = { zoneId: string; kind: "floor" | "stand"; points: [number, number][]; cx: number; cy: number; width: number; angle: number };
 export type VenueLayout = { width: number; height: number; shapes: MapShape[]; foh: { x: number; y: number; w: number; h: number } };
@@ -11,7 +13,7 @@ const mirror = (p: P): P => p.map(([x, y]) => [MAP_WIDTH - x, y]);
 export function buildVenueLayout(zones: MapZone[]): VenueLayout {
   const byPrice = [...zones].sort((a, b) => b.price - a.price || a.name.localeCompare(b.name, "vi"));
   let floor = byPrice.filter((z) => !z.seated), stands = byPrice.filter((z) => z.seated);
-  if (floor.length === 0) { floor = stands; stands = []; }
+  if (floor.length === 0) { floor = stands; stands = []; } // chỉ có khu ngồi: xếp vào giữa sân
 
   const shapes: MapShape[] = [];
   const add = (z: MapZone, kind: MapShape["kind"], points: P, width: number, angle = 0) => {
@@ -20,6 +22,7 @@ export function buildVenueLayout(zones: MapZone[]): VenueLayout {
   };
   const pair = (z: MapZone, kind: MapShape["kind"], left: P, width: number, angle = 0) => { add(z, kind, left, width, angle); add(z, kind, mirror(left), width, -angle); };
 
+  // Khu sàn: hạng 1 kẹp hai bên catwalk, hạng 3 là hai cánh ngoài, các hạng còn lại là từng hàng sau sân khấu phụ.
   let rowTop = 392;
   const row = (z: MapZone, h: number) => { add(z, "floor", [[268, rowTop], [732, rowTop], [712, rowTop + h], [288, rowTop + h]], 410); rowTop += h + 14; };
   floor.forEach((z, i) => {
@@ -27,7 +30,7 @@ export function buildVenueLayout(zones: MapZone[]): VenueLayout {
     else if (i === 2) pair(z, "floor", [[100, 128], [248, 128], [248, 296], [150, 296], [100, 240]], 138);
     else row(z, floor.length > 4 ? 70 : 96);
   });
-  if (floor.length === 1) row(floor[0], 110);
+  if (floor.length === 1) row(floor[0], 110); // một khu sàn duy nhất bao cả phía trước và phía sau
 
   const foh = { x: 438, y: rowTop + 2, w: 124, h: 36 };
   const base = Math.max(rowTop + 56, 540);

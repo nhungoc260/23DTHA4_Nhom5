@@ -8,6 +8,7 @@ type Card = { slug: string; title: string; city: string; date: string; priceFrom
 type M = { from: "me" | "bot"; text: string; proposal?: HoldProposal; events?: Card[] };
 const HELLO = "Hé lô! Mình là Shotties 🎶 Bạn đang muốn đi show nào? Cứ hỏi tự nhiên: tìm concert, xem giá vé, số vé còn, hay nhờ mình soạn yêu cầu giữ vé nhé.";
 const IDEAS = ["Sắp tới có show gì hay?", "Ở Hà Nội có concert nào?", "Vé dưới 700k có không?", "Mua vé như thế nào?"];
+// chỉ biến thành liên kết các đường dẫn nội bộ đã biết
 const LINK = /(\/(?:events(?:\/[a-z0-9-]+)?|tickets|faq|refund-policy|terms|login)(?![\w/-]))/g;
 const rich = (s: string) => s.split(LINK).map((part, i) => (i % 2 ? <Link key={i} href={part} className="text-azure underline">{part}</Link> : <Fragment key={i}>{part}</Fragment>));
 
@@ -15,7 +16,7 @@ export function ChatWidget() {
   const [open, setOpen] = useState(false); const [text, setText] = useState(""); const [busy, setBusy] = useState(false); const [mode, setMode] = useState("");
   const [msgs, setMsgs] = useState<M[]>([{ from: "bot", text: HELLO }]);
   const path = usePathname(), list = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useEffect(() => { // tin mới: câu hỏi và đang gõ thì cuộn xuống đáy; câu trả lời thì cuộn tới đầu câu để đọc từ trên xuống
     const box = list.current; if (!open || !box) return;
     const last = box.querySelector<HTMLElement>("[data-msg]:last-of-type");
     box.scrollTop = !busy && last && msgs.at(-1)?.from === "bot" && msgs.length > 1 ? last.offsetTop - 8 : box.scrollHeight;
@@ -29,6 +30,7 @@ export function ChatWidget() {
     } catch { setMsgs((m) => [...m, { from: "bot", text: "Không kết nối được, bạn thử lại sau." }]); }
     setBusy(false);
   }
+  // không che máy quét, mã QR của vé và các nút trong khu quản trị, nhà tổ chức
   if (path.startsWith("/staff") || path.startsWith("/tickets/") || /^\/(admin|organizer)(\/|$)/.test(path)) return null;
   return <div className="chat-root fixed bottom-20 right-4 z-30 lg:bottom-6">
     {open && <div role="dialog" aria-label="Trợ lý SHOTTIES AI" onKeyDown={(e) => e.key === "Escape" && setOpen(false)} className="card mb-3 flex h-[min(36rem,calc(100dvh-11rem))] w-[min(24rem,calc(100vw-2rem))] flex-col !bg-surface p-3 shadow-2xl">

@@ -1,12 +1,13 @@
 import { SignJWT, jwtVerify } from "jose";
 import { appUrl, hmacHex } from "./gateway";
+// Đăng nhập Facebook theo luồng mã ở máy chủ (developers.facebook.com, "Manually Build a Login Flow"). App Secret không bao giờ gửi xuống trình duyệt.
 export const facebookEnabled = () => !!(process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET);
 const version = () => process.env.FACEBOOK_API_VERSION || "v27.0";
-const graph = () => process.env.FACEBOOK_GRAPH_URL || "https://graph.facebook.com";
+const graph = () => process.env.FACEBOOK_GRAPH_URL || "https://graph.facebook.com"; // chỉ đổi khi kiểm thử
 const dialog = () => process.env.FACEBOOK_DIALOG_URL || `https://www.facebook.com/${version()}/dialog/oauth`;
 export const redirectUri = () => `${appUrl()}/api/auth/facebook/callback`;
 export const STATE_COOKIE = "shotties_fb_state";
-const key = () => new TextEncoder().encode((process.env.SESSION_SECRET || "") + ":facebook-state");
+const key = () => new TextEncoder().encode((process.env.SESSION_SECRET || "") + ":facebook-state"); // khóa riêng, cookie này không dùng làm phiên đăng nhập được
 export type FbState = { state: string; next: string; linkUserId?: string };
 export const sealState = (s: FbState) => new SignJWT({ ...s }).setProtectedHeader({ alg: "HS256" }).setExpirationTime("10m").sign(key());
 export async function openState(token?: string): Promise<FbState | null> {
@@ -16,7 +17,7 @@ export async function openState(token?: string): Promise<FbState | null> {
 export const dialogUrl = (state: string) => `${dialog()}?${new URLSearchParams({ client_id: process.env.FACEBOOK_APP_ID!, redirect_uri: redirectUri(), state, response_type: "code", scope: "public_profile,email" })}`;
 async function get(path: string, params: Record<string, string>) {
   const r = await fetch(`${graph()}${path}?${new URLSearchParams(params)}`, { cache: "no-store", signal: AbortSignal.timeout(10000) });
-  if (!r.ok) throw new Error(`Facebook trả lỗi ${r.status}`);
+  if (!r.ok) throw new Error(`Facebook trả lỗi ${r.status}`); // không ghi URL vì có bí mật
   return r.json();
 }
 /** Đổi mã lấy token, kiểm token đúng là cấp cho app này, rồi đọc hồ sơ. Ném lỗi nếu bất kỳ bước nào không khớp. */

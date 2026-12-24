@@ -1,3 +1,4 @@
+// v47: đường dẫn của thông báo, và quyền + ràng buộc của các API sửa/xóa mới (cần PostgreSQL test cho phần API).
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { notifyLink } from "@/lib/notifyLink";
 const who = { id: "" };

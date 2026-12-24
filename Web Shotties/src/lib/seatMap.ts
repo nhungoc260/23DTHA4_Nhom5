@@ -1,3 +1,5 @@
+// Sơ đồ khu vực do nhà tổ chức tự chỉnh: mỗi khu có một hoặc nhiều khối đa giác quanh sân khấu.
+// Khối trỏ tới khu bằng TÊN khu, nên bố cục vẫn giữ được khi trang sửa sự kiện tạo lại khu cùng tên.
 import { z } from "zod";
 import { buildVenueLayout, type MapZone } from "./venueLayout";
 
@@ -32,6 +34,7 @@ export const seatMapSchema = z.object({
   led: z.boolean(),
   foh: point.nullable(),
   blocks: z.array(z.object({ zone: z.string().min(1).max(40), label: z.string().max(30), points: z.array(point).min(3).max(MAX_POINTS),
+    // tùy chỉnh riêng của khối; không có thì chữ tự canh và khối lấy màu của khu
     font: z.enum(Object.keys(BLOCK_FONTS) as [BlockFont, ...BlockFont[]]).optional(), size: z.number().int().min(MIN_TEXT).max(MAX_TEXT).optional(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional() })).max(MAX_BLOCKS),
 });
 export type SeatMap = z.infer<typeof seatMapSchema>;
@@ -60,6 +63,7 @@ export function resolveSeatMap(saved: SeatMap | null | undefined, zones: MapZone
   return saved && blocks.length ? { ...saved, blocks } : autoMap(zones);
 }
 export function autoMap(zones: MapZone[]): SeatMap {
+  // bố cục tự động chỉ đủ chỗ cho 7 khu đứng và 6 khu ngồi; nhiều hơn thì dùng mẫu nhiều khối
   const sit = zones.filter((x) => x.seated).length, stand = zones.length - sit;
   if ((stand || sit) > 7 || (stand > 0 && sit > 6)) return applyPreset("festival", zones);
   const l = buildVenueLayout(zones), byId = new Map(zones.map((x) => [x.id, x]));
@@ -84,6 +88,7 @@ export function rotatePoints(p: Pt[], deg: number): Pt[] {
 }
 export function scalePoints(p: Pt[], sx: number, sy: number): Pt[] {
   const [cx, cy] = center(p), b = bbox(p);
+  // không cho thu nhỏ quá mức, khối dưới 24 đơn vị thì không còn bấm được
   const kx = (b.x1 - b.x0) * sx < 24 ? 1 : sx, ky = (b.y1 - b.y0) * sy < 24 ? 1 : sy;
   return p.map(([x, y]) => clampPt([cx + (x - cx) * kx, cy + (y - cy) * ky]));
 }
@@ -106,6 +111,8 @@ export const newBlock = (zone: string, shape: ShapeKind, cx: number, cy: number)
   return { zone, label: "", points: movePoints(p.map(([x, y]) => [x - (b.x0 + b.x1) / 2 + cx, y - (b.y0 + b.y1) / 2 + cy] as Pt), 0, 0) };
 };
 
+// ───────── Mẫu bố cục ─────────
+// Một "ô" gồm hai cạnh a (phía trong) và b (phía ngoài) có cùng số điểm, nhờ vậy chia được thành nhiều dải khi có nhiều khu.
 type Slot = { a: Pt[]; b: Pt[]; single?: boolean };
 const quad = (tl: Pt, tr: Pt, br: Pt, bl: Pt, single = false): Slot => ({ a: [tl, tr], b: [bl, br], single });
 const box = (x0: number, y0: number, x1: number, y1: number, single = false) => quad([x0, y0], [x1, y0], [x1, y1], [x0, y1], single);
@@ -166,6 +173,7 @@ export function labelBox(p: Pt[]) {
   let area = 0, cx = 0, cy = 0;
   for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length], f = x1 * y2 - x2 * y1; area += f; cx += (x1 + x2) * f; cy += (y1 + y2) * f; }
   if (Math.abs(area) < 1) [cx, cy] = center(p); else { cx /= 3 * area; cy /= 3 * area; }
+  // trục dài: thử từng góc, lấy hướng cho hình chữ nhật bao nhỏ nhất (ưu tiên nằm ngang khi ngang bằng nhau)
   let best = { angle: 0, along: 0, across: 0, score: Infinity };
   for (let deg = -85; deg <= 90; deg += 5) {
     const r = (deg * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
@@ -176,7 +184,9 @@ export function labelBox(p: Pt[]) {
     if (score < best.score) best = { angle: deg, along, across, score };
   }
   const b = bbox(p), w = b.x1 - b.x0, h = b.y1 - b.y0, size = Math.abs(area) / 2;
-  const fill = size / Math.max(1, w * h);
+  const fill = size / Math.max(1, w * h); // dải chéo và vòng cung chỉ lấp một phần nhỏ khung bao
+  // khối đặc, gần vuông hoặc rộng ngang: chữ nằm ngang cho dễ đọc
   if (w >= h * 0.65 && fill > 0.55) return { cx, cy, angle: 0, along: w, across: h };
+  // bề dày thật của khối (không tính phần võng của vòng cung)
   return { cx, cy, angle: best.angle, along: best.along, across: Math.min(best.across, (size / Math.max(1, best.along)) * 1.15) };
 }

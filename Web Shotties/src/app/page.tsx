@@ -16,9 +16,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
     prisma.event.findMany({ where, include: { ticketTypes: true }, orderBy: { startsAt: "asc" } }),
     prisma.event.findMany({ where: { status: "PUBLISHED" }, distinct: ["city"], select: { city: true } })]);
   const filtered = !!(q || city);
-  const next = !filtered ? (events.find((e) => saleState(e).label !== "Hết vé") ?? events[0]) : undefined;
+  const next = !filtered ? (events.find((e) => saleState(e).label !== "Hết vé") ?? events[0]) : undefined; // sự kiện sắp diễn còn vé làm điểm nhấn; hết vé thì nhường sự kiện khác
   const rest = next ? events.filter((e) => e.id !== next.id) : events;
-  const bento = !filtered && rest.length >= 3 ? rest.slice(0, 5) : [];
+  const bento = !filtered && rest.length >= 3 ? rest.slice(0, 5) : []; // khu nổi bật: một ô lớn và tối đa bốn ô nhỏ, cùng thứ tự theo ngày diễn
   const list = filtered ? events : rest.slice(bento.length);
   const perCity = new Map<string, number>(); for (const e of events) perCity.set(e.city, (perCity.get(e.city) ?? 0) + 1);
   const nextState = next ? saleState(next) : null;

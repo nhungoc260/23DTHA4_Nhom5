@@ -1,3 +1,4 @@
+// Hủy giữ vé (kể cả khi tiền về cùng lúc) và đăng ký có xác minh email. Cần TEST_DATABASE_URL.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("v27", () => {

@@ -1,3 +1,4 @@
+// Sơ đồ khu vực tự chỉnh và thao tác khu trên sự kiện đã có.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { applyPreset, autoMap, bbox, labelBox, mapHeight, mirrorPoints, movePoints, parseSeatMap, PRESET_LIST, renameZones, resolveSeatMap, rotatePoints, scalePoints, seatMapSchema, STAGES, FOH_H, FOH_W, type Pt } from "@/lib/seatMap";
 
@@ -14,6 +15,7 @@ describe("mẫu sơ đồ", () => {
       const z = mk(f, s), m = applyPreset(id, z), tag = `${id} ${f}/${s}`;
       if (!seatMapSchema.safeParse(m).success) bad.push(tag + " sai định dạng");
       if (new Set(m.blocks.map((b) => b.zone)).size !== z.length) bad.push(tag + " thiếu khu");
+      // lấy mẫu điểm trên lưới: một điểm không được thuộc hai hình
       const polys = [...m.blocks.map((b) => b.points), STAGES[m.stage].points as unknown as Pt[]];
       if (m.foh) polys.push([[m.foh[0], m.foh[1]], [m.foh[0] + FOH_W, m.foh[1]], [m.foh[0] + FOH_W, m.foh[1] + FOH_H], [m.foh[0], m.foh[1] + FOH_H]]);
       const hits = new Map<string, number>(), h = mapHeight(m);
@@ -46,6 +48,7 @@ describe("hình học của trình chỉnh", () => {
   it("chữ xoay theo khối dải dài và chéo, nằm ngang với khối rộng", () => {
     expect(labelBox(sq).angle).toBe(0);
     expect(Math.abs(labelBox([[0, 0], [30, -20], [230, 280], [200, 300]]).angle)).toBeGreaterThan(40);
+    // dải chéo 45 độ có khung bao vuông nhưng chữ vẫn phải chạy theo dải
     const d = labelBox([[204, 372], [322, 490], [290, 522], [172, 404]]); expect(d.angle).toBe(45); expect(d.across).toBeLessThan(60);
   });
   it("đổi tên hai khu cho nhau không bị gộp; dữ liệu hỏng hoặc khu lạ thì dùng bố cục tự động", () => {
@@ -102,7 +105,7 @@ describe.skipIf(!url)("thao tác khu trên sự kiện đã có", () => {
       await prisma.event.update({ where: { id: eventId }, data: { status: "PUBLISHED" } });
       await lib.createBooking(buyer, tt.id, 1);
       const r = await Promise.allSettled([cancelEvent(eventId, buyer, "thu nghiem"), ops.editZone(eventId, org, ga.id, { name: "GA", color: "#112233", capacity: 20 + i })]);
-      for (const x of r) if (x.status === "rejected") expect(x.reason).toBeInstanceOf(ops.ZoneError);
+      for (const x of r) if (x.status === "rejected") expect(x.reason).toBeInstanceOf(ops.ZoneError); // chỉ được từ chối đúng nghiệp vụ
       expect(r[0].status).toBe("fulfilled");
       await wipe({ userId: buyer, ticketTypeId: tt.id });
       expect((await prisma.ticketType.findUnique({ where: { id: tt.id } })).held).toBe(0);

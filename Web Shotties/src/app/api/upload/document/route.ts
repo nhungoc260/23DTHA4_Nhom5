@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { requireRole } from "@/lib/guard";
 import { allow } from "@/lib/ratelimit";
 const OK = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+// Giấy tờ xác minh Organizer: chỉ tài khoản đã đăng nhập (đang nộp hồ sơ) được tải lên. Link Cloudinary khó đoán nhưng là link công khai.
 export async function POST(req: Request) {
   const g = await requireRole("CUSTOMER", "ORGANIZER"); if ("res" in g) return g.res;
   if (!(await allow("upload:" + g.user.id, 20, 3600))) return NextResponse.json({ error: "Bạn tải tệp quá nhiều, vui lòng thử lại sau" }, { status: 429 });

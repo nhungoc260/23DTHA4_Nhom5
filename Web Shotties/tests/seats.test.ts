@@ -1,3 +1,4 @@
+// Sơ đồ ghế: một ghế không bao giờ bán hai lần. Cần TEST_DATABASE_URL.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("sơ đồ ghế", () => {
@@ -23,7 +24,7 @@ describe.skipIf(!url)("sơ đồ ghế", () => {
   it("10 khách giành cùng một ghế cùng lúc: đúng một người được", async () => {
     const t = await seated(); const r = await Promise.allSettled(users.map((_, i) => book(i, t, ["A1"])));
     expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1); expect(await held(t)).toBe(1);
-    expect(await prisma.booking.count({ where: { ticketTypeId: t } })).toBe(1);
+    expect(await prisma.booking.count({ where: { ticketTypeId: t } })).toBe(1); // đơn thua bị hủy cả giao dịch
   });
   it("các nhóm ghế chồng nhau, chọn ngược thứ tự: không treo, không ghế nào thuộc hai đơn", async () => {
     const t = await seated(1, 6); const wants = [["A1", "A2"], ["A2", "A1"], ["A2", "A3"], ["A4", "A3"], ["A5", "A6"], ["A6", "A4"]];
@@ -60,7 +61,7 @@ describe.skipIf(!url)("sơ đồ ghế", () => {
     const other = await book(1, t, ["A2"]); const pay = await prisma.payment.findUnique({ where: { bookingId: late.id } });
     expect(await lib.manualConfirm(pay.id, users[0], "thử")).toBe("no_stock");
     expect(await prisma.ticket.count({ where: { bookingId: late.id } })).toBe(0);
-    await expire(other.id);
+    await expire(other.id); // người lấy ghế bỏ đơn: ghế A2 đã đổi chủ nên đơn cũ vẫn không tự lấy lại
     expect(await lib.manualConfirm(pay.id, users[0], "thử")).toBe("no_stock");
     const late2 = await book(2, t, ["B1"]); await expire(late2.id); await lib.confirmPayment(late2.code, tag + "-4", late2.totalVnd);
     const pay2 = await prisma.payment.findUnique({ where: { bookingId: late2.id } });

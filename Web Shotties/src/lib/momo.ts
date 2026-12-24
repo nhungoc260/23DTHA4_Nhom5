@@ -1,6 +1,7 @@
 import { appUrl, attemptRef, GatewayError, gatewayFetch, hmacHex, sameHex, type PayOrder } from "./gateway";
+// Ví MoMo, luồng captureWallet. Thứ tự trường ký lấy từ developers.momo.vn (One-Time Payments). Chỉ mới thử với cổng giả lập, CHƯA thử với sandbox MoMo.
 export const momoEnabled = () => !!(process.env.MOMO_PARTNER_CODE && process.env.MOMO_ACCESS_KEY && process.env.MOMO_SECRET_KEY);
-const endpoint = () => process.env.MOMO_ENDPOINT || "https://test-payment.momo.vn/v2/gateway/api/create";
+const endpoint = () => process.env.MOMO_ENDPOINT || "https://test-payment.momo.vn/v2/gateway/api/create"; // mặc định là môi trường thử
 const CREATE = ["accessKey", "amount", "extraData", "ipnUrl", "orderId", "orderInfo", "partnerCode", "redirectUrl", "requestId", "requestType"];
 const RESULT = ["accessKey", "amount", "extraData", "message", "orderId", "orderInfo", "orderType", "partnerCode", "payType", "requestId", "responseTime", "resultCode", "transId"];
 const sign = (fields: string[], p: Record<string, unknown>) => hmacHex(process.env.MOMO_SECRET_KEY || "", fields.map((k) => `${k}=${k === "accessKey" ? process.env.MOMO_ACCESS_KEY : (p[k] ?? "")}`).join("&"));

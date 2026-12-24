@@ -4,6 +4,7 @@ import { verifyOnepay } from "@/lib/onepay";
 import { settle } from "@/lib/settle";
 import { BadReturn } from "@/components/BadReturn";
 export const dynamic = "force-dynamic";
+// Khách quay về từ OnePAY. Chỉ xử lý khi chữ ký đúng; xác nhận idempotent nên IPN và trang này chạy cả hai cũng không tạo vé trùng.
 export default async function Return({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const q = Object.fromEntries(Object.entries(await searchParams).map(([k, v]) => [k, (Array.isArray(v) ? v[0] : v) ?? ""]));
   if (!verifyOnepay(q)) return <BadReturn />;

@@ -1,3 +1,4 @@
+// Cần PostgreSQL test (TEST_DATABASE_URL). Số liệu soát vé và phạm vi được xem.
 import { beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("thống kê vé cho nhân viên", () => {
@@ -19,10 +20,10 @@ describe.skipIf(!url)("thống kê vé cho nhân viên", () => {
     otherId = await make(tag + "b", [["VIP", ["VALID", "VALID"]]]);
     for (const u of [staff, mate]) await prisma.staffAssignment.create({ data: { eventId: mineId, userId: u.id } });
     const code = (s: string) => (tag + s).toUpperCase();
-    await checkInTicket(code("aVIP0"), staff); await checkInTicket(code("aVIP0"), staff);
-    await checkInTicket(code("aGA0"), mate);
-    await checkInTicket(code("aVIP3"), staff);
-    await checkInTicket(code("bVIP0"), staff); await checkInTicket("KHONGCO123", staff);
+    await checkInTicket(code("aVIP0"), staff); await checkInTicket(code("aVIP0"), staff); // một lần vào, một lần dùng lại
+    await checkInTicket(code("aGA0"), mate);                                            // đồng đội quét
+    await checkInTicket(code("aVIP3"), staff);                                          // vé đã hủy
+    await checkInTicket(code("bVIP0"), staff); await checkInTicket("KHONGCO123", staff); // sai sự kiện, mã không tồn tại
   });
   it("tổng, đã vào, chưa vào, đã hủy đúng; chỉ gồm sự kiện được phân công", async () => {
     const d = await staffStats(staff);

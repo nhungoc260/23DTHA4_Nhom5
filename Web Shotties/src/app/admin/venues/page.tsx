@@ -16,6 +16,7 @@ export default function Venues() {
     if (r.ok) load(); else setErr((await r.json()).error);
   }
   const count = (k: Tab) => k === "ALL" ? list?.length ?? 0 : list?.filter((v) => v.status === k).length ?? 0;
+  // lần đầu: mở thẳng tab có việc cần làm (chờ duyệt), không có thì xem tất cả
   const cur: Tab = tab ?? (list && count("PENDING") === 0 ? "ALL" : "PENDING");
   const shown = (list ?? []).filter((v) => cur === "ALL" || v.status === cur);
   return <main><PageHeader title="Địa điểm" desc="Duyệt địa điểm do nhà tổ chức gửi. Chỉ địa điểm đã duyệt mới chọn được khi tạo sự kiện." />

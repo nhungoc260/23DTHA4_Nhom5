@@ -1,3 +1,6 @@
+// Thêm, sửa, xóa khu và lưu bố cục sơ đồ cho một sự kiện đã có, kể cả khi đang bán vé.
+// Nguyên tắc: không đụng tới giá và loại vé đã có; chỉ xóa được khu chưa từng có đơn hàng nào.
+// Thứ tự khóa: xem eventLock.ts.
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
@@ -98,10 +101,11 @@ export function editZone(eventId: string, actor: Actor, zoneId: string, d: z.inf
     if (d.capacity > zone.capacity) checkVenue(e.venue, e.zones.reduce((s, x) => s + (x.id === zoneId ? d.capacity : x.capacity), 0));
     await tx.eventZone.update({ where: { id: zoneId }, data: d });
     if (d.name !== zone.name) {
+      // loại vé trùng tên khu và chưa có đơn nào thì đổi tên theo; vé đã bán giữ nguyên tên đã in
       if (types.length === 1 && types[0].name === zone.name && !(await tx.booking.count({ where: { ticketTypeId: types[0].id } })))
         await tx.ticketType.update({ where: { id: types[0].id }, data: { name: d.name } });
       const map = parseSeatMap(e.seatMap);
-      if (map) await saveMap(tx, eventId, renameZoneInMap(removeZoneFromMap(map, d.name), zone.name, d.name));
+      if (map) await saveMap(tx, eventId, renameZoneInMap(removeZoneFromMap(map, d.name), zone.name, d.name)); // bỏ khối mồ côi trùng tên mới
     }
   });
 }

@@ -6,13 +6,13 @@ import { MAX_PER_ROW, MAX_ROWS, seatRowsData } from "./seats";
 const cloud = z.string().url().refine((u) => u.startsWith("https://res.cloudinary.com/") || u.startsWith("https://salt.tkbcdn.com/"), "Ảnh phải từ Cloudinary hoặc CDN Ticketbox");
 const text = (n: number) => z.string().trim().max(n).optional().or(z.literal(""));
 export const eventBody = z.object({
-  rev: z.string().max(64).optional(),
+  rev: z.string().max(64).optional(), // phiên bản cấu trúc lúc mở trang sửa
   title: z.string().trim().min(3, "Tên sự kiện tối thiểu 3 ký tự").max(120), city: z.string().trim().min(2).max(60), startsAt: z.string().datetime({ offset: true }),
   posterUrl: cloud.optional().or(z.literal("")), bannerUrl: cloud.optional().or(z.literal("")), venueId: z.string().uuid().optional().or(z.literal("")), genreId: z.string().uuid().optional().or(z.literal("")),
   description: text(5000), schedule: text(2000), rules: text(3000), refundPolicy: text(3000),
   saleStartsAt: z.string().datetime({ offset: true }).nullish(), saleEndsAt: z.string().datetime({ offset: true }).nullish(), queueEnabled: z.boolean().default(false), submit: z.boolean().default(true),
   zones: z.array(z.object({ name: z.string().trim().min(1).max(40), color: z.string().regex(/^#[0-9a-fA-F]{6}$/), capacity: z.number().int().min(1) })).min(1).max(12),
-  seatMap: seatMapSchema.nullable().optional(),
+  seatMap: seatMapSchema.nullable().optional(), // không gửi: giữ bố cục đang lưu; null: dùng bố cục tự động
   ticketTypes: z.array(z.object({ name: z.string().trim().min(1).max(60), priceVnd: z.number().int().min(0), total: z.number().int().min(1), zone: z.string(), seatRows: z.number().int().min(1).max(MAX_ROWS).nullish(), seatsPerRow: z.number().int().min(1).max(MAX_PER_ROW).nullish() })).min(1).max(12),
 });
 export type EventInput = z.infer<typeof eventBody>;

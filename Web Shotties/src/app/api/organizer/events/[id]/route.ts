@@ -4,8 +4,8 @@ import { audit, requireRole } from "@/lib/guard";
 import { parseSeatMap } from "@/lib/seatMap";
 import { lockEventStructure, structureRev } from "@/lib/eventLock";
 import { checkStructure, createTicketTypes, eventBody, looseFields } from "@/lib/eventInput";
-const load = (id: string, g: { user: { id: string; role: string } }) => prisma.event.findFirst({ where: { id, ...(g.user.role === "ORGANIZER" ? { organizerId: g.user.id } : {}) }, include: { zones: true, ticketTypes: true } });
-const locked = async (id: string) => (await prisma.booking.count({ where: { ticketType: { eventId: id } } })) > 0;
+const load = (id: string, g: { user: { id: string; role: string } }) => prisma.event.findFirst({ where: { id, ...(g.user.role === "ORGANIZER" ? { organizerId: g.user.id } : {}) }, include: { zones: true, ticketTypes: true } }); // Organizer chỉ thấy sự kiện của mình
+const locked = async (id: string) => (await prisma.booking.count({ where: { ticketType: { eventId: id } } })) > 0; // đã có đơn: không đổi cấu trúc vé, khu vực
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const g = await requireRole("ORGANIZER", "ADMIN"); if ("res" in g) return g.res;
   const e = await load((await params).id, g); if (!e) return NextResponse.json({ error: "Không tìm thấy sự kiện" }, { status: 404 });
@@ -24,18 +24,18 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (lock && d.saleStartsAt && d.saleEndsAt && new Date(d.saleEndsAt) <= new Date(d.saleStartsAt)) return bad("Giờ kết thúc bán phải sau giờ mở bán");
   const stale = "Sự kiện vừa được thay đổi ở nơi khác (ví dụ trang Sơ đồ khu vực). Hãy tải lại trang rồi sửa tiếp";
   if (d.rev && d.rev !== structureRev(e)) return bad(stale, 409);
-  const kept = new Set((lock ? e.zones : d.zones).map((z) => z.name));
+  const kept = new Set((lock ? e.zones : d.zones).map((z) => z.name)); // tên khu sẽ có sau khi lưu
   if (d.seatMap?.blocks.some((b) => !kept.has(b.zone))) return bad(stale, 409);
   const resubmit = d.submit && (e.status === "DRAFT" || e.status === "REJECTED"), status = resubmit ? (admin ? "APPROVED" : "PENDING_APPROVAL") : e.status;
   const zk = (z: { name: string; color: string; capacity: number }) => `${z.name}|${z.color}|${z.capacity}`, zname = new Map(e.zones.map((z) => [z.id, z.name])), tk = (n: string, z: string, pr: number, t: number, r?: number | null, c?: number | null) => `${n}|${z}|${pr}|${t}|${r ?? 0}x${c ?? 0}`;
-  const same = !lock && JSON.stringify(e.zones.map(zk).sort()) === JSON.stringify(d.zones.map(zk).sort()) && JSON.stringify(e.ticketTypes.map((t) => tk(t.name, zname.get(t.zoneId ?? "") ?? "", t.priceVnd, t.total, t.seatRows, t.seatsPerRow)).sort()) === JSON.stringify(d.ticketTypes.map((t) => tk(t.name, t.zone, t.priceVnd, t.total, t.seatRows, t.seatsPerRow)).sort());
+  const same = !lock && JSON.stringify(e.zones.map(zk).sort()) === JSON.stringify(d.zones.map(zk).sort()) && JSON.stringify(e.ticketTypes.map((t) => tk(t.name, zname.get(t.zoneId ?? "") ?? "", t.priceVnd, t.total, t.seatRows, t.seatsPerRow)).sort()) === JSON.stringify(d.ticketTypes.map((t) => tk(t.name, t.zone, t.priceVnd, t.total, t.seatRows, t.seatsPerRow)).sort()); // cấu trúc không đổi: giữ nguyên mã loại vé
   class Booked extends Error {}
   class Stale extends Error {}
   const saved = await prisma.$transaction(async (tx) => {
-    await lockEventStructure(tx, id);
+    await lockEventStructure(tx, id); // khóa rồi đọc lại: khu hoặc trạng thái vừa đổi ở nơi khác thì không ghi đè
     const now = await tx.event.findUniqueOrThrow({ where: { id }, include: { zones: true, ticketTypes: true } });
     if (now.status !== e.status || structureRev(now) !== structureRev(e)) throw new Stale();
-    if (!lock && !same) {
+    if (!lock && !same) { // có đơn vừa tạo thì không được thay cấu trúc
       if ((await tx.booking.count({ where: { ticketType: { eventId: id } } })) > 0) throw new Booked();
     }
     await tx.event.update({ where: { id }, data: { ...looseFields(d), status, ...(resubmit ? { rejectReason: null } : {}), ...(lock ? {} : { startsAt: new Date(d.startsAt), venueId: d.venueId || null }) } });

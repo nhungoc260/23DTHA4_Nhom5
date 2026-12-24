@@ -8,7 +8,7 @@ export async function settle(o: { code: string; amountVnd: number; success: bool
   if (!o.success) { await prisma.payment.updateMany({ where: { bookingId: b.id, status: "PENDING" }, data: { status: "FAILED", note: o.failNote } }); return "failed" as const; }
   let result: string;
   try { result = await confirmPayment(o.code, o.txId, o.amountVnd); }
-  catch (e: any) { if (e?.code !== "P2002") throw e; return "already" as const; }
+  catch (e: any) { if (e?.code !== "P2002") throw e; return "already" as const; } // mã giao dịch này đã được ghi cho đơn khác
   if (result === "confirmed") await emailBookingConfirmed(o.code).catch(() => false);
   return result as "confirmed" | "already" | "needs_review";
 }

@@ -1,4 +1,5 @@
-export const AVATAR_MAX = 80_000;
+// Ảnh đại diện: trình duyệt cắt vuông và thu nhỏ trước khi gửi, máy chủ lưu thẳng vào database (không cần dịch vụ lưu ảnh ngoài).
+export const AVATAR_MAX = 80_000; // ký tự của data URL, khoảng 58KB ảnh
 export const AVATAR_SIZE = 256;
 const MAGIC: Record<string, (b: Uint8Array) => boolean> = {
   jpeg: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,

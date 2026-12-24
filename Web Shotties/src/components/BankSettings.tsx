@@ -10,7 +10,7 @@ export function BankSettings() {
   const load = () => fetch("/api/admin/bank", { cache: "no-store" }).then(async (r) => { const j = await r.json(); if (r.ok) setCur(j); else setErr(j.error); }).catch(() => setErr("Không tải được cấu hình tài khoản"));
   useEffect(() => { load(); }, []);
   const bin = choice === "other" ? otherBin.trim() : choice, accountNo = acc.replace(/\s/g, "");
-  const reset = () => { setPreview(""); setVerified(false); setMsg(""); setErr(""); };
+  const reset = () => { setPreview(""); setVerified(false); setMsg(""); setErr(""); }; // sửa thông tin thì phải quét thử lại
   function close() { setEditing(false); setAcc(""); setPassword(""); reset(); }
   function showQr() { reset(); if (!BIN_PATTERN.test(bin)) return setErr("Mã BIN gồm 6 chữ số, bắt đầu bằng 9704"); if (!ACCOUNT_PATTERN.test(accountNo)) return setErr("Số tài khoản gồm 6 đến 19 chữ số hoặc chữ cái"); setPreview(vietQrImageUrl(10000, "THU QR", { bin, accountNo })); }
   async function save(e: React.FormEvent) {

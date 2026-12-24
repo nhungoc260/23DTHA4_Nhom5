@@ -16,12 +16,13 @@ export async function POST(req: Request) {
   if (!b || !validDemoQrToken(token, b.code, b.expiresAt)) return json({ error: "Mã QR không hợp lệ" }, 404);
   const state = b.status === "CONFIRMED" ? "paid" : b.status === "PENDING" && b.expiresAt > new Date() && b.ticketType.event.status !== "CANCELLED" ? "payable" : "closed";
   const order = { code: b.code, event: b.ticketType.event.title, ticketType: b.ticketType.name, quantity: b.quantity, amountVnd: b.totalVnd, expiresAt: b.expiresAt };
-  if (action === "info" || state === "paid") return json({ ...order, state });
+  if (action === "info" || state === "paid") return json({ ...order, state }); // quét hoặc bấm lại sau khi đã trả: không ghi thêm giao dịch
   if (state === "closed") return json({ error: "Đơn không còn thanh toán được" }, 409);
   if (action === "fail") {
     await prisma.payment.updateMany({ where: { bookingId: b.id, status: "PENDING" }, data: { status: "FAILED", note: "Khách hủy thanh toán QR" } });
     return json({ ...order, state: "failed" });
   }
+  // Mã giao dịch cố định theo đơn: hai lần bấm cùng lúc được coi là một giao dịch, không sinh ghi chú "giao dịch thừa".
   const result = await confirmPayment(b.code, "QR-" + b.code, b.totalVnd);
   if (result === "confirmed") await emailBookingConfirmed(b.code).catch(() => false);
   if (result !== "confirmed" && result !== "already") return json({ error: "Đơn không còn thanh toán được" }, 409);

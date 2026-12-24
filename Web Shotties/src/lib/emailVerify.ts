@@ -21,9 +21,10 @@ export async function startRegistration(d: { email: string; name: string; passwo
   const token = randomBytes(32).toString("hex");
   const row = await prisma.pendingRegistration.create({ data: { ...d, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + VERIFY_HOURS * 3_600_000) } });
   const link = `${process.env.APP_URL || "http://localhost:3000"}/verify-email?token=${token}`;
+  // Không đưa họ tên do người đăng ký nhập vào thư: thư gửi đến địa chỉ chưa xác minh, tránh bị dùng để phát tán nội dung.
   const sent = await sendEmail(d.email, "Xác minh email đăng ký SHOTTIES", `Để hoàn tất đăng ký, mở liên kết sau rồi nhập mật khẩu bạn vừa đặt (hiệu lực ${VERIFY_HOURS} giờ):\n${link}\n\nNếu bạn không đăng ký SHOTTIES, hãy bỏ qua thư này. Tài khoản chỉ được tạo khi nhập đúng mật khẩu.`);
   if (sent) return { ok: true };
-  if (!production && !emailConfigured()) return { ok: true, devLink: link };
+  if (!production && !emailConfigured()) return { ok: true, devLink: link }; // chỉ ở môi trường dev khi CHƯA cấu hình email (gửi lỗi thì không lộ liên kết)
   await prisma.pendingRegistration.delete({ where: { id: row.id } });
   return { ok: false };
 }
@@ -36,11 +37,11 @@ export async function finishRegistration(token: string, password: string): Promi
   if (!(await verifyPassword(password, row.passwordHash))) return { error: "password" };
   try {
     return await prisma.$transaction(async (tx) => {
-      const used = await tx.pendingRegistration.deleteMany({ where: { id: row.id } });
+      const used = await tx.pendingRegistration.deleteMany({ where: { id: row.id } }); // dùng một lần
       if (used.count === 0) return { error: "invalid" as const };
       if (await tx.user.findUnique({ where: { email: row.email } })) return { error: "exists" as const };
       const user = await tx.user.create({ data: { email: row.email, name: row.name, passwordHash: row.passwordHash, role: "CUSTOMER" } });
-      await tx.pendingRegistration.deleteMany({ where: { email: row.email } });
+      await tx.pendingRegistration.deleteMany({ where: { email: row.email } }); // hủy các liên kết khác của cùng email
       return { user: { id: user.id, role: user.role } };
     });
   } catch (e: any) { if (e?.code === "P2002") return { error: "exists" }; throw e; }

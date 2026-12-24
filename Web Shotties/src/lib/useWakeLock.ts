@@ -6,7 +6,7 @@ export function useWakeLock(active: boolean) {
     if (!active) return; let lock: any, stopped = false;
     const request = async () => { if (document.visibilityState !== "visible") return;
       try { const l = await (navigator as any).wakeLock?.request("screen"); if (stopped) l?.release(); else lock = l; } catch {} };
-    request(); document.addEventListener("visibilitychange", request);
+    request(); document.addEventListener("visibilitychange", request); // khóa tự nhả khi chuyển ứng dụng, quay lại thì xin lại
     return () => { stopped = true; document.removeEventListener("visibilitychange", request); lock?.release().catch(() => {}); };
   }, [active]);
 }

@@ -8,7 +8,7 @@ const label: Record<string, string> = { APPROVED: "Đã duyệt (chưa mở bán
 export default function Organizer() {
   const [list, setList] = useState<any[] | null>(null); const [err, setErr] = useState(""); const [stats, setStats] = useState<any>(null);
   useEffect(() => { fetch("/api/organizer/events").then(async (r) => r.ok ? setList(await r.json()) : setErr((await r.json()).error));
-    fetch("/api/organizer/stats").then((r) => (r.ok ? r.json() : null)).then(setStats).catch(() => setStats(null)); }, []);
+    fetch("/api/organizer/stats").then((r) => (r.ok ? r.json() : null)).then(setStats).catch(() => setStats(null)); }, []); // số liệu chỉ để xem, lỗi thì bỏ qua
   const rows: any[] = stats?.rows ?? [], byId = new Map(rows.map((r) => [r.id, r]));
   const sum = (k: string) => rows.reduce((s, r) => s + r[k], 0), sold = sum("sold"), total = sum("total");
   return <main><PageHeader title="Sự kiện của tôi" desc="Theo dõi doanh thu, lượng vé bán ra và trạng thái duyệt của từng sự kiện." actions={<Link href="/organizer/new" className="btn btn-cta btn-sm">+ Tạo sự kiện</Link>} />

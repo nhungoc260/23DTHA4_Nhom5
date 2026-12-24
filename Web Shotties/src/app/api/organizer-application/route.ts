@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" }, { status: 400 });
   const cur = await prisma.organizerApplication.findUnique({ where: { userId: g.user.id } });
   if (cur && (cur.status === "PENDING" || cur.status === "APPROVED")) return NextResponse.json({ error: "Hồ sơ của bạn đang chờ duyệt hoặc đã được duyệt" }, { status: 409 });
-  const data = { ...p.data, taxCode: p.data.taxCode || null, documentUrl: p.data.documentUrl ?? null, status: "PENDING" as const, note: null };
+  const data = { ...p.data, taxCode: p.data.taxCode || null, documentUrl: p.data.documentUrl ?? null, status: "PENDING" as const, note: null }; // gửi lại sau khi bị từ chối hoặc cần bổ sung
   const a = await prisma.organizerApplication.upsert({ where: { userId: g.user.id }, update: data, create: { ...data, userId: g.user.id } });
   await audit(g.user.id, "ORGANIZER_APPLY", "OrganizerApplication", a.id);
   return NextResponse.json({ status: a.status });

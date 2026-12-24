@@ -8,6 +8,7 @@ const WHY: [string, string, string][] = [
   ["Vé điện tử", "Vé có mã QR trong mục Vé của tôi, tải được bản PDF.", "card-cool"],
   ["Mỗi vé vào cửa một lần", "Nhân viên quét mã tại cổng, vé đã dùng sẽ bị từ chối ở lần quét sau.", "card-glow"],
 ];
+// Màu nhấn xoay vòng cho thể loại: mỗi thể loại một màu để khu vực này không đơn sắc.
 const ACCENT = [
   "from-violet/40 border-violet/40 text-lav", "from-pink/30 border-pink/35 text-tint-pink", "from-coral/30 border-coral/35 text-tint-coral",
   "from-teal/25 border-teal/35 text-tint-teal", "from-gold/25 border-gold/35 text-tint-gold", "from-cyan/25 border-cyan/35 text-tint-cyan",
@@ -20,8 +21,8 @@ export async function HomeSections() {
   const [genres, artists] = await Promise.all([
     prisma.genre.findMany({ include: { _count: { select: { events: { where: live } } } }, orderBy: { name: "asc" } }),
     prisma.artist.findMany({ where: { events: { some: { event: live } } }, include: { _count: { select: { events: { where: { event: live } } } } } })]);
-  genres.sort((a, b) => b._count.events - a._count.events);
-  const featured = artists.sort((a, b) => b._count.events - a._count.events || a.name.localeCompare(b.name, "vi")).slice(0, 6);
+  genres.sort((a, b) => b._count.events - a._count.events); // thể loại đang có sự kiện lên trước
+  const featured = artists.sort((a, b) => b._count.events - a._count.events || a.name.localeCompare(b.name, "vi")).slice(0, 6); // nổi bật = nhiều sự kiện sắp diễn ra nhất
   return <>
     {featured.length > 0 && <section aria-label="Nghệ sĩ nổi bật" className="mt-16"><div className="mb-6 flex flex-wrap items-end justify-between gap-2"><h2 className="text-4xl md:text-5xl">Nghệ sĩ nổi bật</h2><Link href="/artists" className="text-sm text-azure underline">Xem tất cả nghệ sĩ</Link></div>
       <div className="grid grid-cols-3 gap-x-4 gap-y-8 lg:grid-cols-6">{featured.map((a, i) => { const c = RING[i % RING.length]; return <Link key={a.id} href={"/events?artist=" + a.id} className="group block text-center">

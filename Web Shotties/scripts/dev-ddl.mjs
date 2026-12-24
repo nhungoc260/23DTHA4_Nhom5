@@ -1,4 +1,6 @@
+// Chỉ để dựng database TEST khi không chạy được `prisma db push` (ví dụ sandbox không tải được schema engine). Ở máy bạn và production hãy dùng `npm run db:push`.
 import { readFileSync } from "fs";
+// Dùng: node scripts/dev-ddl.mjs dmmf.json (DMMF đầy đủ lấy từ @prisma/prisma-schema-wasm get_dmmf)
 const { models, enums } = JSON.parse(readFileSync(process.argv[2], "utf8")).datamodel;
 const T = { String: "TEXT", Int: "INTEGER", Boolean: "BOOLEAN", DateTime: "TIMESTAMP(3)", Float: "DOUBLE PRECISION", BigInt: "BIGINT", Json: "JSONB" };
 const q = (s) => `"${s}"`; const out = [];

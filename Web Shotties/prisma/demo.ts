@@ -1,3 +1,6 @@
+// Dữ liệu để KIỂM THỬ: npm run db:demo (chạy sau db:push). Chạy lại an toàn, không tạo trùng.
+// Mật khẩu KHÔNG nằm trong mã nguồn: lấy từ DEMO_PASSWORD, nếu trống thì tạo ngẫu nhiên và in ra một lần.
+// Mỗi lần chạy, mật khẩu của các tài khoản @shotties.test được đặt lại. Mật khẩu đã có của ADMIN_EMAIL được giữ nguyên.
 import { randomBytes } from "crypto";
 import type { Role } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
@@ -29,6 +32,7 @@ const SHOWCASE_ZONES: { name: string; color: string; price: number; total: numbe
 ];
 async function showcase() {
   if (!(await prisma.event.findUnique({ where: { slug: SHOWCASE.slug } }))) await createShowcase();
+  // Chưa ai chỉnh sơ đồ thì dùng mẫu nhiều khối; đã chỉnh thì giữ nguyên.
   const ev = await prisma.event.findUniqueOrThrow({ where: { slug: SHOWCASE.slug }, include: { zones: true } });
   const edited = await prisma.auditLog.count({ where: { entityId: ev.id, action: { in: ["SEATMAP_SAVE", "ZONE_ADD", "ZONE_EDIT", "ZONE_DELETE", "EVENT_EDIT"] } } });
   if (ev.seatMap === null && !edited) await prisma.event.update({ where: { id: ev.id }, data: { seatMap: applyPreset("festival",
@@ -80,6 +84,7 @@ async function main() {
   const keepAdminPassword = !!old?.passwordHash && adminEmail !== "admin@shotties.test";
   await prisma.user.upsert({ where: { email: adminEmail }, update: { role: "ADMIN", locked: false, ...(keepAdminPassword ? {} : { passwordHash: hash }) }, create: { email: adminEmail, name: "Admin", role: "ADMIN", passwordHash: hash } });
 
+  // Đã dùng Admin bằng email thật thì khóa tài khoản Admin mẫu còn sót từ lần chạy trước.
   if (adminEmail !== "admin@shotties.test") await prisma.user.updateMany({ where: { email: "admin@shotties.test" }, data: { locked: true } });
 
   await prisma.organizerApplication.upsert({ where: { userId: organizer.id }, update: {}, create: { userId: organizer.id, orgName: "SHOTTIES Demo", representative: "Nhà tổ chức Demo", phone: "0900000000", address: "Địa chỉ mẫu", description: "Hồ sơ mẫu để kiểm thử", status: "APPROVED" } });
@@ -102,7 +107,7 @@ async function main() {
   await buy(customer.id, "indie-waves-hn", "Standing", 2);
   await buy(customer.id, "edm-skyline-dn", "Khán đài", 2);
   const used = await buy(customer2.id, "edm-skyline-dn", "GA", 2);
-  if (used) {
+  if (used) { // một vé đã soát để báo cáo có số liệu check-in
     const t = await prisma.ticket.findFirst({ where: { booking: { code: used } } });
     if (t) await checkInTicket(t.code, { id: staff.id, role: "STAFF" });
   }

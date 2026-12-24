@@ -9,6 +9,7 @@ import { looksSeated } from "@/lib/venueLayout";
 import { Badge, Field, Icon, ICONS, Notice, PageHeader, StatusBadge } from "@/components/ui";
 type Z = { k: string; name: string; color: string; capacity: string };
 const newKey = () => "k" + Math.random().toString(36).slice(2, 10);
+// k là khóa ổn định để khối trên sơ đồ vẫn đúng khu khi đổi tên
 type T = { name: string; zi: number; price: string; total: string; seated?: boolean; rows?: string; perRow?: string };
 const totalOf = (t: T) => t.seated ? int(t.rows ?? "") * int(t.perRow ?? "") : int(t.total);
 const steps = ["Thông tin", "Thời gian và mở bán", "Nội dung", "Khu vực", "Loại vé", "Xem trước"];
@@ -31,7 +32,7 @@ export function EventWizard({ eventId, afterPath, admin }: { eventId?: string; a
   const [f, setF] = useState(blank); const [orig, setOrig] = useState(""); const [venues, setVenues] = useState<any[]>([]); const [genres, setGenres] = useState<any[]>([]);
   const [zones, setZones] = useState<Z[]>([{ k: "k-ga", name: "GA", color: "#8B3DFF", capacity: "600" }]); const [types, setTypes] = useState<T[]>([{ name: "GA", zi: 0, price: "800000", total: "500" }]);
   const [meta, setMeta] = useState<{ status: string; locked: boolean; reject?: string } | null>(eventId ? null : { status: "NEW", locked: false });
-  const [seatMap, setSeatMap] = useState<SeatMap | null>(null); const [mapChanged, setMapChanged] = useState(false); const [rev, setRev] = useState<string>();
+  const [seatMap, setSeatMap] = useState<SeatMap | null>(null); const [mapChanged, setMapChanged] = useState(false); const [rev, setRev] = useState<string>(); // chỉ gửi sơ đồ khi nó thực sự bị ảnh hưởng
   const locked = !!meta?.locked, base = "/api/organizer/events";
   useEffect(() => { fetch("/api/genres").then((r) => r.json()).then(setGenres); fetch("/api/venues").then((r) => r.json()).then((l) => Array.isArray(l) && setVenues(l.filter((v) => v.status === "APPROVED"))); }, []);
   useEffect(() => { if (!eventId) return; fetch(`${base}/${eventId}`).then(async (r) => { const j = await r.json(); if (!r.ok) { setErr(j.error); return; }

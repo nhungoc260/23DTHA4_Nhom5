@@ -1,4 +1,5 @@
 "use client";
+// Trình chỉnh sơ đồ: kéo khối để di chuyển, kéo chấm tròn để đổi hình, nút để xoay, đổi cỡ, nhân đôi và đối xứng.
 import { useRef, useState } from "react";
 import { applyPreset, autoMap, bbox, clampPt, mapHeight, mirrorPoints, movePoints, newBlock, rotatePoints, scalePoints,
   BLOCK_FONTS, BLOCK_SIZES, CANVAS_H, FOH_H, FOH_W, MAX_BLOCKS, PRESET_LIST, SHAPES, STAGES, type Block, type BlockFont, type Pt, type SeatMap, type ShapeKind, type StageKind } from "@/lib/seatMap";
@@ -23,6 +24,7 @@ export function ZoneMapEditor({ zones, value, onChange }: { zones: EditorZone[];
   const remember = (before: SeatMap | null) => setHistory((h) => [...h.slice(-49), before]);
   const commit = (next: SeatMap | null) => { remember(value); onChange(next); };
   const setBlock = (i: number, b: Block) => commit({ ...map, blocks: map.blocks.map((x, j) => (j === i ? b : x)) });
+  // kéo trong bảng màu bắn sự kiện liên tục: chỉ ghi một bước Hoàn tác cho mỗi lần chỉnh màu một khối
   const painting = useRef<{ i: number; map: SeatMap } | null>(null);
   const paint = (color: string) => { if (!current) return; const next = { ...map, blocks: map.blocks.map((x, j) => (j === sel ? { ...x, color } : x)) };
     if (painting.current?.i === sel && painting.current.map === value) onChange(next); else commit(next); painting.current = { i: sel!, map: next }; };

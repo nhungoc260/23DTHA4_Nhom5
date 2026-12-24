@@ -1,3 +1,4 @@
+// Cần PostgreSQL test (TEST_DATABASE_URL). Công cụ tìm kiếm của chatbot.
 import { beforeAll, describe, expect, it } from "vitest";
 import { systemPrompt, tidy } from "@/lib/chatPrompt";
 describe("câu lệnh và định dạng câu trả lời", () => {
@@ -31,7 +32,7 @@ describe.skipIf(!url)("công cụ của chatbot", () => {
   it("lọc theo thành phố viết tắt, tháng và giá của vé còn bán", async () => {
     expect(await find({ keyword: tag, city: "Sài Gòn" })).toEqual([A]); expect(await find({ keyword: tag, city: "hanoi" })).toEqual([B]);
     expect(await find({ keyword: tag, month: 4 })).toEqual([B]);
-    expect(await find({ keyword: tag, maxPriceVnd: 600000 })).toEqual([B]);
+    expect(await find({ keyword: tag, maxPriceVnd: 600000 })).toEqual([B]); // vé 300k của Alpha đã hết
   });
   it("không có kết quả thì trả sự kiện khác để gợi ý; sự kiện nháp không bao giờ lộ", async () => {
     const r = await tools.searchEvents({ keyword: "BTS khong ton tai" });

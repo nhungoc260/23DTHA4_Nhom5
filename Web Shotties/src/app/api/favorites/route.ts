@@ -8,7 +8,7 @@ export async function GET() {
   const f = await prisma.favorite.findMany({ where: { userId: g.user.id, event: { status: "PUBLISHED" } }, include: { event: true }, orderBy: { createdAt: "desc" } });
   return NextResponse.json(f.map((x) => ({ id: x.event.id, slug: x.event.slug, title: x.event.title, city: x.event.city, startsAt: x.event.startsAt })));
 }
-export async function POST(req: Request) {
+export async function POST(req: Request) { // bật/tắt yêu thích
   const g = await requireRole(...ALL); if ("res" in g) return g.res;
   const p = z.object({ eventId: z.string().uuid() }).safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "Dữ liệu không hợp lệ" }, { status: 400 });

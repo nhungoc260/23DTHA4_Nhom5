@@ -1,3 +1,4 @@
+// Các lỗi do lượt soát mã độc lập tìm ra. Cần TEST_DATABASE_URL.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe("chữ ký OnePAY không thể bị giả qua tham số do khách gửi", () => {
@@ -8,7 +9,7 @@ describe("chữ ký OnePAY không thể bị giả qua tham số do khách gửi
     expect(q.vpc_TicketNo).toBe("127.0.0.1");
     const [ip, ...extra] = "1.1.1.1&vpc_TransactionNo=999&vpc_TxnResponseCode=0".split("&");
     expect(verifyOnepay({ ...q, vpc_TicketNo: ip, ...Object.fromEntries(extra.map((x) => x.split("="))) })).toBe(false);
-    expect(verifyOnepay(q)).toBe(false);
+    expect(verifyOnepay(q)).toBe(false); // chính yêu cầu mình gửi đi không được coi là kết quả trả về
   });
 });
 describe.skipIf(!url)("đối soát tiền, hủy sự kiện, tài khoản", () => {
@@ -40,7 +41,7 @@ describe.skipIf(!url)("đối soát tiền, hủy sự kiện, tài khoản", ()
     expect((await pay(b.id)).note).toContain(tag + "-B");
     for (const tx of ["-B", "-A", "-C"]) expect(await lib.confirmPayment(b.code, tag + tx, 1000)).toBe("already");
     const after = await pay(b.id); expect(after.status).toBe("REFUNDED"); expect(after.providerTxId).toBe(tag + "-A"); expect(after.note).toContain(tag + "-C");
-    expect(await prisma.auditLog.count({ where: { entityId: p.id, action: "PAYMENT_DUPLICATE" } })).toBe(2);
+    expect(await prisma.auditLog.count({ where: { entityId: p.id, action: "PAYMENT_DUPLICATE" } })).toBe(2); // B và C, mỗi giao dịch một lần
   });
   it("tiền về nhưng không xác nhận được: Admin đánh dấu đã hoàn tiền, kho trả đúng một lần", async () => {
     const { tt } = await setup(); const b = await lib.createBooking(users[0], tt.id, 2);
@@ -68,7 +69,7 @@ describe.skipIf(!url)("đối soát tiền, hủy sự kiện, tài khoản", ()
     const u = await prisma.user.create({ data: { email: tag + "-fb@test.local", name: "F", facebookId: tag, emailUnverified: true } });
     await lib.claimVerifiedEmail(u.id);
     expect(await prisma.user.findUnique({ where: { id: u.id } })).toMatchObject({ facebookId: null, emailUnverified: false });
-    const v = await prisma.user.create({ data: { email: tag + "-ok@test.local", name: "L", facebookId: tag + "2" } });
+    const v = await prisma.user.create({ data: { email: tag + "-ok@test.local", name: "L", facebookId: tag + "2" } }); // tự liên kết khi đã đăng nhập: giữ nguyên
     await lib.claimVerifiedEmail(v.id); expect((await prisma.user.findUnique({ where: { id: v.id } })).facebookId).toBe(tag + "2");
   });
 });

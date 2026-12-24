@@ -6,7 +6,7 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
   const load = () => fetch("/api/notifications").then((r) => r.ok ? r.json() : null).then((j) => j && setD(j));
   useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, []);
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useEffect(() => { // bấm ra ngoài hoặc nhấn Esc thì đóng
     if (!open) return;
     const out = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); }, esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc);

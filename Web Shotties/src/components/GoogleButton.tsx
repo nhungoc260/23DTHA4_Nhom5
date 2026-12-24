@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+// Nút do Google vẽ (Google Identity Services), giữ cách làm của dự án cũ. Trả ID token cho /api/auth/google.
 export function GoogleButton({ onDone }: { onDone: (role: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

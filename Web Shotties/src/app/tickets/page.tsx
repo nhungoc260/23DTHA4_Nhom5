@@ -11,11 +11,11 @@ export default function Tickets() {
   useEffect(() => { fetch("/api/tickets").then(async (r) => { if (!r.ok) return setErr((await r.json()).error);
       const list: any[] = await r.json(), saved = TABS.find(([k]) => "#" + k === location.hash)?.[0];
       setTab(saved ?? TABS.find(([k]) => list.some((x) => x.group === k))?.[0] ?? "upcoming"); setT(list); }).catch(() => setErr("Không tải được vé, hãy kiểm tra kết nối")); }, []);
-  const pick = (k: Tab) => { setTab(k); history.replaceState(history.state, "", "#" + k); };
+  const pick = (k: Tab) => { setTab(k); history.replaceState(history.state, "", "#" + k); }; // quay lại từ màn hình vé vẫn đúng tab
   if (err) return <p role="alert" className="card mx-auto mt-10 max-w-lg p-6 text-center">{err}. <a className="underline" href="/login">Đăng nhập</a></p>;
   if (!t) return <main role="status" aria-label="Đang tải vé" className="mt-8 grid gap-4 md:grid-cols-2"><Skeleton className="h-44" /><Skeleton className="h-44" /></main>;
   if (!t.length) return <main className="mt-8"><EmptyState title="Bạn chưa có vé nào" text="Vé điện tử sẽ xuất hiện ở đây ngay sau khi thanh toán thành công." action={<Link href="/events" className="btn btn-cta">Khám phá sự kiện</Link>} /></main>;
-  const shown = t.filter((x) => x.group === tab); if (tab !== "upcoming") shown.reverse();
+  const shown = t.filter((x) => x.group === tab); if (tab !== "upcoming") shown.reverse(); // tab cũ: mới nhất lên trước
   return <main className="py-6"><PageHeader title="Vé của tôi" desc="Mở vé và đưa mã QR cho nhân viên quét tại cổng." />
     <div role="tablist" aria-label="Nhóm vé" className="mb-6 grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-white/5 p-1">{TABS.map(([k, name]) => <button key={k} role="tab" id={"tab-" + k} aria-selected={tab === k} aria-controls="ticket-panel" onClick={() => pick(k)}
       className={"!px-2 text-sm leading-tight " + (tab === k ? "" : "!bg-none !shadow-none text-muted")}>{name} ({t.filter((x) => x.group === k).length})</button>)}</div>

@@ -1,3 +1,4 @@
+// Cần PostgreSQL riêng cho test: đặt TEST_DATABASE_URL (đã chạy `prisma db push`). Không có biến này thì bỏ qua.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("nghiệp vụ quan trọng", () => {

@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!(await getSettings()).organizerCanAssignStaff) return NextResponse.json({ error: "Admin chưa cho phép Organizer phân công Staff" }, { status: 403 });
   const p = z.object({ eventId: z.string().uuid(), email: z.string().email() }).safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "Dữ liệu không hợp lệ" }, { status: 400 });
-  const ev = await owned(g.user.id, p.data.eventId); if (!ev) return NextResponse.json({ error: "Không tìm thấy sự kiện" }, { status: 404 });
+  const ev = await owned(g.user.id, p.data.eventId); if (!ev) return NextResponse.json({ error: "Không tìm thấy sự kiện" }, { status: 404 }); // chỉ sự kiện của mình
   const u = await prisma.user.findUnique({ where: { email: p.data.email.toLowerCase() } });
   if (!u || u.role !== "STAFF" || u.locked) return NextResponse.json({ error: "Email này chưa được Admin cấp vai trò Staff" }, { status: 400 });
   await prisma.staffAssignment.upsert({ where: { eventId_userId: { eventId: ev.id, userId: u.id } }, update: {}, create: { eventId: ev.id, userId: u.id } });

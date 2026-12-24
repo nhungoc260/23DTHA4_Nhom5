@@ -1,3 +1,4 @@
+// Chống đầu cơ: một tài khoản bắn nhiều yêu cầu cùng lúc không được vượt giới hạn. Cần TEST_DATABASE_URL.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("giới hạn mua khi gửi đồng thời", () => {

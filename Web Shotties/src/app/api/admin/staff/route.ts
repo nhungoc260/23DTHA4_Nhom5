@@ -8,7 +8,7 @@ export async function GET() {
   const s = await prisma.user.findMany({ where: { role: "STAFF" }, include: { assignments: { include: { event: { select: { id: true, title: true } } } } }, orderBy: { email: "asc" } });
   return NextResponse.json(s.map((u) => ({ id: u.id, email: u.email, name: u.name, locked: u.locked, events: u.assignments.map((a) => a.event) })));
 }
-export async function DELETE(req: Request) {
+export async function DELETE(req: Request) { // thu hồi phân công
   const g = await requireRole("ADMIN"); if ("res" in g) return g.res;
   const p = z.object({ userId: z.string().uuid(), eventId: z.string().uuid() }).safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "Dữ liệu không hợp lệ" }, { status: 400 });

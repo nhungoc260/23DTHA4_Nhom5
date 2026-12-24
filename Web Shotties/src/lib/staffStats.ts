@@ -3,6 +3,7 @@ import { prisma } from "./prisma";
 export async function staffStats(user: { id: string; role: string }, eventId?: string | null) {
   const scope = { status: { in: ["PUBLISHED" as const, "COMPLETED" as const] }, ...(user.role === "STAFF" ? { assignments: { some: { userId: user.id } } } : {}) };
   const options = await prisma.event.findMany({ where: scope, select: { id: true, title: true, startsAt: true, ticketTypes: { select: { id: true, name: true, eventId: true } } }, orderBy: { startsAt: "asc" } });
+  // eventId lạ (không được phân công) cho ra danh sách rỗng, không lộ số liệu
   const events = eventId ? options.filter((e) => e.id === eventId) : options;
   const ids = events.map((e) => e.id), mine = { staffId: user.id, ...(eventId ? { ticket: { eventId: { in: ids } } } : {}) };
   const [tickets, teamScans, myScans] = await Promise.all([
@@ -29,6 +30,7 @@ export async function staffStats(user: { id: string; role: string }, eventId?: s
     options: options.map((e) => ({ id: e.id, title: e.title })),
     summary: { total: sum("total"), checkedIn: sum("checkedIn"), remaining: sum("total") - sum("checkedIn"), cancelled: sum("cancelled"), rejected: Object.entries(team).reduce((s, [k, v]) => s + (k === "OK" ? 0 : v), 0) },
     events: rows, zones: [...byZone.values()],
+    // 12 khung giờ gần nhất có khách vào cổng, ghi theo giờ Việt Nam
     hours: [...hours].sort(([a], [b]) => a.localeCompare(b)).slice(-12).map(([at, value]) => ({ at, value })),
     myScans: count(myScans),
   };

@@ -1,3 +1,4 @@
+// Hai thông báo thanh toán (IPN và trang quay về, hoặc hai cổng) đến cùng lúc: chỉ được phát vé một lần. Cần TEST_DATABASE_URL.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("chốt thanh toán đồng thời", () => {

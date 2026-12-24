@@ -20,7 +20,7 @@ export async function PUT(req: Request) {
     password: z.string().min(1, "Hãy nhập mật khẩu của bạn").max(100), verified: z.literal(true, { message: "Hãy quét thử mã QR và xác nhận đúng người nhận" }) }).safeParse(await req.json().catch(() => null));
   if (!p.success) return bad(p.error.issues[0]?.message ?? "Dữ liệu không hợp lệ");
   if (!g.user.passwordHash) return bad("Tài khoản Admin này chưa có mật khẩu. Hãy tạo mật khẩu trong mục Hồ sơ trước");
-  if (!(await allow("bank:" + g.user.id, 5, 3600))) return bad("Bạn thử quá nhiều lần, vui lòng đợi", 429);
+  if (!(await allow("bank:" + g.user.id, 5, 3600))) return bad("Bạn thử quá nhiều lần, vui lòng đợi", 429); // chặn dò mật khẩu
   if (!(await verifyPassword(p.data.password, g.user.passwordHash))) { await audit(g.user.id, "BANK_UPDATE_DENIED", "SystemSetting", "bankAccount", "Sai mật khẩu"); return bad("Mật khẩu không đúng", 403); }
   const before = await getBankAccount().catch(() => null), after = { bin: p.data.bin, accountNo: p.data.accountNo };
   if (before?.bin === after.bin && before.accountNo === after.accountNo) return bad("Đây đang là tài khoản nhận tiền hiện tại");

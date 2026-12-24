@@ -1,6 +1,8 @@
 import { appUrl, attemptRef, hmacHex, sameHex, type PayOrder } from "./gateway";
+// OnePAY (cổng nội địa/quốc tế, giao diện vpcpay). Tham số theo tài liệu tích hợp OnePAY 2021; cách giải mã khóa (hex) theo mã mẫu cộng đồng, tài liệu không nêu.
+// Chỉ mới thử với cổng giả lập, CHƯA thử với tài khoản test của OnePAY. Hãy đối chiếu với bộ tài liệu OnePAY cấp cho đơn vị của bạn.
 export const onepayEnabled = () => !!(process.env.ONEPAY_MERCHANT && process.env.ONEPAY_ACCESS_CODE && /^([0-9a-fA-F]{2})+$/.test(process.env.ONEPAY_HASH_KEY || ""));
-const base = () => process.env.ONEPAY_URL || "https://mtf.onepay.vn/paygate/vpcpay.op";
+const base = () => process.env.ONEPAY_URL || "https://mtf.onepay.vn/paygate/vpcpay.op"; // mặc định là môi trường thử
 /** Chữ ký: các tham số vpc_ và user_ có giá trị, xếp theo tên, nối k=v bằng & (không urlencode), HMAC-SHA256 với khóa giải mã từ hex, viết hoa. */
 export const signOnepay = (p: Record<string, string>) => hmacHex(Buffer.from(process.env.ONEPAY_HASH_KEY || "", "hex"),
   Object.keys(p).filter((k) => /^(vpc_|user_)/.test(k) && k !== "vpc_SecureHash" && k !== "vpc_SecureHashType" && p[k] !== "").sort().map((k) => `${k}=${p[k]}`).join("&")).toUpperCase();

@@ -1,3 +1,4 @@
+// Poster mặc định: tranh đèn sân khấu và khán giả, vẽ bằng SVG, mỗi sự kiện một bố cục cố định. Có ảnh thật thì phủ lên (alt rỗng nên ảnh lỗi vẫn thấy nền).
 const PALETTES = [
   { sky: "#2A0F4F", a: "#FF4F9A", b: "#8A5CFF" },
   { sky: "#0C1F4D", a: "#35D6F5", b: "#7C4DEB" },

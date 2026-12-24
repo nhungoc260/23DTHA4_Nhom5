@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const n = await tx.organizerApplication.updateMany({ where: { id, status: "PENDING" }, data: { status, note: p.data.note ?? null } });
     if (n.count === 0) return null;
     const app = await tx.organizerApplication.findUniqueOrThrow({ where: { id } });
-    if (status === "APPROVED") await tx.user.updateMany({ where: { id: app.userId, role: "CUSTOMER" }, data: { role: "ORGANIZER" } });
+    if (status === "APPROVED") await tx.user.updateMany({ where: { id: app.userId, role: "CUSTOMER" }, data: { role: "ORGANIZER" } }); // chỉ nâng Customer, không đụng Admin/Staff
     return app;
   });
   if (!a) return NextResponse.json({ error: "Hồ sơ không ở trạng thái chờ duyệt" }, { status: 409 });

@@ -17,6 +17,7 @@ export function Stat({ label, value, tone = "violet", hint, icon, big, href, onC
     <div className="flex items-start justify-between gap-2"><p className="text-sm text-muted">{label}</p>{icon && <span aria-hidden="true" className={t.text}>{icon}</span>}</div>
     <p className={"mt-2 font-extrabold leading-none " + t.text + (big ? " display text-5xl md:text-6xl" : " text-2xl md:text-3xl")}>{value}</p>
     {hint && <p className="mt-2 text-xs text-muted">{hint}</p>}<span aria-hidden="true" className={"absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r " + t.bar} /></>;
+  // có href hoặc onClick thì cả thẻ bấm được; không có thì chỉ hiển thị số
   if (href) return <Link href={href} className={base + " card-hover block"} style={style}>{body}</Link>;
   if (onClick) return <button type="button" onClick={onClick} className={base + " card-hover !block w-full !rounded-[1.25rem] !text-left !font-normal !shadow-none"} style={style}>{body}</button>;
   return <div className={base} style={style}>{body}</div>;

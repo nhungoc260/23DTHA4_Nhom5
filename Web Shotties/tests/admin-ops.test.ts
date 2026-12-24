@@ -1,3 +1,4 @@
+// Cần PostgreSQL test (TEST_DATABASE_URL). Kiểm tra xác nhận thủ công, hoàn tiền, cài đặt và nhắc sự kiện.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("vận hành Admin", () => {
@@ -36,7 +37,7 @@ describe.skipIf(!url)("vận hành Admin", () => {
   it("đơn hết hạn, vé đã bán hết cho người khác: không xác nhận, không phát hành vé", async () => {
     const tt = await type(2); const a = await createBooking(await user(), tt, 2);
     await prisma.booking.update({ where: { id: a.id }, data: { expiresAt: new Date(Date.now() - 1000) } }); await expireOverdue();
-    await createBooking(await user(), tt, 2);
+    await createBooking(await user(), tt, 2); // người khác giữ hết 2 vé
     expect(await confirmPayment(a.code, "M3" + tag, 200000)).toBe("needs_review");
     expect(await manualConfirm((await pay(a.id)).id, adminId, "thử")).toBe("no_stock"); expect(await prisma.ticket.count({ where: { bookingId: a.id } })).toBe(0);
   });

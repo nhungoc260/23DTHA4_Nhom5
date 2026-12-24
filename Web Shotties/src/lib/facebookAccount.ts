@@ -7,7 +7,7 @@ export async function facebookSignIn(p: FbProfile): Promise<{ user: { id: string
   if (linked) return linked.locked ? { error: "locked" } : { user: linked };
   if (!p.email) return { error: "no_email" };
   if (await prisma.user.findUnique({ where: { email: p.email } })) return { error: "email_exists" };
-  try { return { user: await prisma.user.create({ data: { email: p.email, name: p.name, facebookId: p.id, emailUnverified: true, role: "CUSTOMER" } }) }; }
+  try { return { user: await prisma.user.create({ data: { email: p.email, name: p.name, facebookId: p.id, emailUnverified: true, role: "CUSTOMER" } }) }; } // đăng nhập mạng xã hội chỉ tạo CUSTOMER
   catch (e: any) { if (e?.code === "P2002") return { error: "email_exists" }; throw e; }
 }
 /** Liên kết Facebook vào tài khoản đang đăng nhập. */

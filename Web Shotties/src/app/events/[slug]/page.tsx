@@ -16,7 +16,7 @@ const vnd = (n: number) => n.toLocaleString("vi-VN") + "đ";
 const Ico = ({ d }: { d: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const e = await prisma.event.findUnique({ where: { slug: (await params).slug }, include: { ticketTypes: true, venue: true, zones: { include: { ticketTypes: true } }, artists: { include: { artist: true } } } });
-  if (!e || e.status !== "PUBLISHED") notFound();
+  if (!e || e.status !== "PUBLISHED") notFound(); // sự kiện chưa publish không được xem hay mua
   const zmap = new Map(e.zones.map((z) => [z.id, z]));
   const now = new Date(), onSale = (!e.saleStartsAt || e.saleStartsAt <= now) && (!e.saleEndsAt || e.saleEndsAt >= now);
   const mapZones = e.zones.map((z) => { const types = [...z.ticketTypes].sort((a, b) => a.priceVnd - b.priceVnd), left = types.reduce((s, t) => s + t.total - t.sold - t.held, 0);

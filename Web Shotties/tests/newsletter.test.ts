@@ -1,3 +1,4 @@
+// Cần TEST_DATABASE_URL (đã chạy `prisma db push`). Không có thì bỏ qua.
 import { afterAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("đăng ký nhận tin", () => {

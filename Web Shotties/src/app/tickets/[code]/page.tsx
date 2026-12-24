@@ -11,11 +11,11 @@ export default function TicketScreen() {
       if (r.ok) { setD(await r.json()); setErr(null); setStale(false); }
       else if (r.status < 500) { setD(null); setErr({ text: (await r.json()).error, login: r.status === 401 }); }
       else setStale(true); }
-    catch { setStale(true); }
+    catch { setStale(true); } // mất mạng ở cổng: giữ nguyên mã QR đã tải
   }, [code]);
   useEffect(() => { load(); }, [load]);
   const live = d?.status === "VALID";
-  useEffect(() => { if (!live) return; const t = setInterval(() => { if (document.visibilityState === "visible") load(); }, 5000); return () => clearInterval(t); }, [live, load]);
+  useEffect(() => { if (!live) return; const t = setInterval(() => { if (document.visibilityState === "visible") load(); }, 5000); return () => clearInterval(t); }, [live, load]); // tự đổi trạng thái khi nhân viên quét xong
   useWakeLock(live);
   if (err) return <p role="alert" className="mt-10 text-center text-pink">{err.text}. <Link className="underline" href={err.login ? `/login?next=/tickets/${code}` : "/tickets"}>{err.login ? "Đăng nhập" : "Về Vé của tôi"}</Link></p>;
   if (!d) return <p className="mt-10 text-center">{stale ? "Không tải được vé. Hãy kiểm tra kết nối." : "Đang tải vé..."}{stale && <button onClick={load} className="ml-3">Thử lại</button>}</p>;

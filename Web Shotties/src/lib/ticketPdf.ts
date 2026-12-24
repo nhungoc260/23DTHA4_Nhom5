@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { readFile } from "fs/promises";
 import path from "path";
 export type TicketPdfInput = { event: string; startsAt: Date; venue?: string | null; ticketType: string; zone?: string | null; seat?: string | null; code: string; holder: string; qrToken: string };
-const font = (n: string) => readFile(path.join(process.cwd(), "assets", "fonts", n));
+const font = (n: string) => readFile(path.join(process.cwd(), "assets", "fonts", n)); // Be Vietnam Pro (OFL), cùng font với website
 function wrap(text: string, f: PDFFont, size: number, max: number) {
   const lines: string[] = []; let cur = "";
   for (const w of text.split(/\s+/)) { const t = cur ? cur + " " + w : w; if (f.widthOfTextAtSize(t, size) > max && cur) { lines.push(cur); cur = w; } else cur = t; }

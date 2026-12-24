@@ -1,12 +1,18 @@
+// Nạp concert THẬT lấy từ Ticketbox (tháng 12/2026 → tháng 2/2027): npm run db:ticketbox
+// Chạy lại an toàn: sự kiện đã có thì cập nhật thông tin/ảnh/giá, không tạo trùng, không đụng số vé đã bán.
+// Dữ liệu (tên, ngày giờ, địa điểm, giá, ảnh) lấy từ trang sự kiện công khai trên ticketbox.vn, kiểm tra ngày 03/12/2026.
+// Ảnh poster dùng trực tiếp từ CDN của Ticketbox (salt.tkbcdn.com), không tải về.
 import { prisma } from "../src/lib/prisma";
 import type { SeatMap } from "../src/lib/seatMap";
 
+// Nhiều loại vé có thể dùng chung một khu trên sơ đồ (vd. các đợt bán Standard của NTPMM): đặt `zone` giống nhau.
 type Tier = { name: string; price: number; total: number; soldOut?: boolean; color: string; zone?: string };
 type Show = {
   slug: string; title: string; city: string; startsAt: string; genre: string; image: string; url: string; soldOut?: boolean;
   venue: { name: string; address: string; capacity: number }; artists: string[]; about: string; tiers: Tier[]; map?: SeatMap;
 };
 
+// ---------- Vẽ sơ đồ khu vực theo ảnh sơ đồ chính thức của ban tổ chức (tọa độ trên khung rộng 1000) ----------
 type Pt = [number, number];
 type Blk = SeatMap["blocks"][number];
 const mir = (p: Pt[]): Pt[] => p.map(([x, y]) => [1000 - x, y] as Pt).reverse();
@@ -102,6 +108,7 @@ const SHOWS: Show[] = [
     image: "https://salt.tkbcdn.com/ts/ds/10/bf/ac/cab14ea1c48446455039a912cc135fdf.png",
     venue: { name: "Vinhomes Ocean Park 3", address: "Xã Nghĩa Trụ, Tỉnh Hưng Yên", capacity: 40000 }, artists: [],
     about: "Day 3 diễn ra 05/12/2026 và Day 4 diễn ra 06/12/2026 (18:30 - 23:00). Đơn vị tổ chức: YEAH1 x 1PRODUCTION x TECHCOMBANK. Vé đã bán hết trên Ticketbox.",
+    // 36 hạng vé theo bảng giá và sơ đồ chính thức của ban tổ chức (đã bán hết). Số lượng mỗi hạng là ước tính.
     tiers: [
       { name: "S-VIP 1 (ngồi)", price: 10000000, total: 150, soldOut: true, color: "#F4E04D" },
       { name: "S-VIP 2 (ngồi)", price: 10000000, total: 150, soldOut: true, color: "#F4E04D" },
@@ -149,6 +156,7 @@ const SHOWS: Show[] = [
     venue: { name: "Trung tâm Triển lãm Việt Nam (VEC)", address: "Đường Cầu Tứ Liên, Xã Đông Anh, Thành phố Hà Nội", capacity: 15000 }, artists: ["SOOBIN", "Binz", "Cường Seven"],
     about: "18:00 - 23:00, 12/12/2026. Nghệ sĩ tham gia: SOOBIN, Binz, Cường Seven và nhiều nghệ sĩ khác. Đơn vị: SpaceSpeakers Label.",
     tiers: [
+      // 10 hạng vé theo thông báo của ban tổ chức (6 ngồi, 4 đứng). Số lượng mỗi hạng là ước tính vì ban tổ chức không công bố.
       { name: "Người Việt - VIP Lounge (ngồi)", price: 10000000, total: 100, color: "#D9F05A" },
       { name: "SpaceSpeakers - SVIP (ngồi)", price: 8000000, total: 200, color: "#2FC9A8" },
       { name: "Hanoi Flow (ngồi)", price: 3500000, total: 800, color: "#2E8B57" },
@@ -169,6 +177,7 @@ const SHOWS: Show[] = [
     venue: { name: "Rạp xiếc và Biểu diễn đa năng Phú Thọ", address: "Đường Lữ Gia, Phường Phú Thọ, TP. Hồ Chí Minh", capacity: 3000 }, artists: ["Hà Anh Tuấn"],
     about: "20:00 - 22:00, 17/12/2026. Tổ chức & sản xuất: VIET VISION - STORII. Vé cứng, chỉ bán trên Ticketbox.",
     tiers: [
+      // 6 hạng vé theo sơ đồ ban tổ chức công bố (khoảng 2.000 chỗ ngồi). Số lượng mỗi hạng là ước tính.
       { name: "HAT20 (ngồi)", price: 5200000, total: 100, color: "#E3262B" },
       { name: "SOULMATE (ngồi)", price: 4000000, total: 200, color: "#F28B1F" },
       { name: "BUDDY (ngồi)", price: 3000000, total: 300, color: "#F5C21B" },
@@ -184,6 +193,7 @@ const SHOWS: Show[] = [
     image: "https://salt.tkbcdn.com/ts/ds/b4/f7/5f/4d86a99377da8edf3d7c3279d771eb1f.png",
     venue: { name: "Quảng trường Châu Âu - Royal Square", address: "Thành phố đảo, Phường Thủy Nguyên, Thành phố Hải Phòng", capacity: 5000 }, artists: ["Quốc Thiên", "Hà Nhi"],
     about: "17:30 - 22:00, 26/12/2026. Đơn vị tổ chức: Công ty Cổ phần Sky Melody.",
+    // 9 hạng ngồi theo bảng giá và sơ đồ ban tổ chức công bố. Số lượng mỗi hạng là ước tính.
     tiers: [
       { name: "DIAMOND (ngồi)", price: 4500000, total: 100, color: "#6DB8C6" },
       { name: "SVIP (ngồi)", price: 3300000, total: 250, color: "#B7CDF2" },
@@ -203,6 +213,7 @@ const SHOWS: Show[] = [
     image: "https://salt.tkbcdn.com/ts/ds/ef/28/0b/c6292332ce87884b183c77f9dd8e2c88.png",
     venue: { name: "Trung tâm Triển lãm Việt Nam (VEC) - Sân Bắc", address: "Đường Cầu Tứ Liên, Xã Đông Anh, Thành phố Hà Nội", capacity: 20000 }, artists: [],
     about: "16:00 - 22:30, 17/01/2027. Chuỗi sự kiện âm nhạc Những Thành Phố Mơ Màng. Các đợt Opening Round và Spotlight Round đã hết vé, đang mở đợt Final Round.",
+    // Ba đợt bán Standard dùng chung một khu "Standard" trên sơ đồ. VIP A/B theo sơ đồ chuỗi NTPMM; giá và số lượng VIP là ước tính.
     tiers: [
       { name: "General - Opening Round", zone: "Standard", price: 499000, total: 2000, soldOut: true, color: "#8B7CF0" },
       { name: "General - Spotlight Round", zone: "Standard", price: 755000, total: 2000, soldOut: true, color: "#8B7CF0" },
@@ -237,6 +248,7 @@ async function main() {
       if (have) await prisma.ticketType.update({ where: { id: have.id }, data: { priceVnd: t.price, zoneId: zone.id } });
       else await prisma.ticketType.create({ data: { eventId: ev.id, name: t.name, priceVnd: t.price, total: t.total, sold: t.soldOut ? t.total : 0, zoneId: zone.id } });
     }
+    // Dọn khu/loại vé cũ không còn trong danh sách (vd. "Giá từ" của bản trước). Loại vé đã có đơn thì giữ nguyên để không mất dữ liệu.
     const keepTypes = s.tiers.map((t) => t.name), keepZones = s.tiers.map((t) => t.zone ?? t.name);
     for (const tt of await prisma.ticketType.findMany({ where: { eventId: ev.id, name: { notIn: keepTypes } } })) {
       try { await prisma.ticketType.delete({ where: { id: tt.id } }); } catch { console.log(`Giữ lại "${tt.name}" vì đã có đơn hàng.`); }
@@ -244,6 +256,7 @@ async function main() {
     for (const z of await prisma.eventZone.findMany({ where: { eventId: ev.id, name: { notIn: keepZones } } })) {
       try { await prisma.eventZone.delete({ where: { id: z.id } }); } catch { /* còn loại vé dùng khu này */ }
     }
+    // Sơ đồ khu vực vẽ theo ảnh sơ đồ chính thức; không có thì trang sự kiện tự dựng bố cục.
     if (s.map) await prisma.event.update({ where: { id: ev.id }, data: { seatMap: s.map } });
     for (const name of s.artists) {
       const slug = `tb-${slugify(name)}`;
@@ -252,6 +265,7 @@ async function main() {
     }
     console.log(`OK  ${s.startsAt.slice(0, 10)}  ${s.city.padEnd(9)} ${s.title}`);
   }
+  // Ẩn các show hư cấu khỏi trang công khai (chuyển về Nháp). Không xóa, nên đơn hàng thử vẫn còn nguyên.
   const hid = await prisma.event.updateMany({ where: { slug: { in: DEMO_SLUGS }, status: "PUBLISHED" }, data: { status: "DRAFT" } });
   if (hid.count) console.log(`Đã ẩn ${hid.count} show mẫu hư cấu (chuyển về Nháp).`);
 }

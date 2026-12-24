@@ -1,4 +1,5 @@
 "use client";
+// Trang "Sơ đồ khu vực" của một sự kiện đã có: thêm, sửa, xóa khu (an toàn cả khi đang bán) và chỉnh bố cục.
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Skeleton } from "./Skeleton";

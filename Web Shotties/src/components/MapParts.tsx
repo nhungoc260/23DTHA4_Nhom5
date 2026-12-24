@@ -1,3 +1,4 @@
+// Các mảnh vẽ SVG dùng chung cho sơ đồ khách xem và trình chỉnh sơ đồ.
 import { labelBox, BLOCK_FONTS, STAGES, FOH_W, FOH_H, type Block, type SeatMap } from "@/lib/seatMap";
 import { labelLines, textOn } from "@/lib/venueLayout";
 
@@ -26,7 +27,7 @@ export function BlockLabel({ block, color, sold }: { block: Block; color: string
     size = block.size;
     const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
     lines = labelLines(text, Math.max(longest, Math.floor((b.along - 10) / (size * font.width))));
-    if (lines.some((l) => l.endsWith("…"))) lines = labelLines(text, Math.ceil(text.length / 2) + longest);
+    if (lines.some((l) => l.endsWith("…"))) lines = labelLines(text, Math.ceil(text.length / 2) + longest); // không cắt chữ, chia thành hai dòng
   } else {
     for (; size >= 15; size -= 2) {
       const max = Math.max(3, Math.floor((b.along - 10) / (size * font.width)));

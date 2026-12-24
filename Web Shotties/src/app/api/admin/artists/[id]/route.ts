@@ -14,6 +14,7 @@ export async function PUT(req: Request, { params }: Ctx) {
   const p = artistBody.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: ARTIST_ERROR }, { status: 400 });
   const id = (await params).id;
+  // giữ nguyên slug để đường dẫn trang nghệ sĩ không bị hỏng khi đổi tên; imageUrl vắng mặt thì giữ ảnh cũ, chuỗi rỗng thì gỡ ảnh
   const { imageUrl, ...data } = p.data;
   const n = await prisma.artist.updateMany({ where: { id }, data: { ...data, ...(imageUrl === undefined ? {} : { imageUrl: imageUrl || null }) } });
   if (!n.count) return missing();

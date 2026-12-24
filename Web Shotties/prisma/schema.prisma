@@ -68,6 +68,7 @@ model User {
   avatar UserAvatar?
 }
 
+/// Ảnh đại diện để bảng riêng để các truy vấn User không phải kéo theo dữ liệu ảnh.
 model UserAvatar {
   userId String @id
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -327,6 +328,7 @@ model NewsletterSubscriber {
   unsubscribedAt DateTime?
 }
 
+// Ghế của loại vé có sơ đồ. Ghế trống khi bookingId rỗng hoặc đơn đó đã hết hạn, hủy hay hoàn tiền (không cần bước trả ghế riêng).
 model Seat {
   id String @id @default(uuid())
   ticketTypeId String
@@ -340,6 +342,7 @@ model Seat {
   @@index([bookingId])
 }
 
+/// Đăng ký đang chờ xác minh email. Tài khoản (User) chỉ được tạo sau khi xác minh, nên không ai giữ được tài khoản bằng email của người khác.
 model PendingRegistration {
   id String @id @default(uuid())
   email String

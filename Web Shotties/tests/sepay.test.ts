@@ -1,3 +1,4 @@
+// Webhook SePay: cần PostgreSQL test (TEST_DATABASE_URL).
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("webhook SePay", () => {

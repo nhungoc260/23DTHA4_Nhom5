@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+// Hàng chờ ảo lưu ở PostgreSQL, không cần cron: số người được vào tăng dần theo thời gian kể từ giờ mở bán.
 const BATCH = Number(process.env.QUEUE_BATCH || 20), INTERVAL = Number(process.env.QUEUE_INTERVAL_SEC || 30) * 1000, PASS = 15 * 60_000;
 const capacity = (start: Date | null) => { if (!start) return BATCH; const el = Date.now() - start.getTime(); return el < 0 ? 0 : BATCH * (1 + Math.floor(el / INTERVAL)); };
 export async function queueStatus(eventId: string, userId: string) {

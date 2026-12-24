@@ -10,8 +10,9 @@ import { ME_CHANGED } from "@/lib/avatar";
 type Me = { name: string; role: string; avatar?: string | null } | null;
 type Item = [string, string];
 const ROLE: Record<string, string> = { CUSTOMER: "Khách hàng", ADMIN: "Quản trị viên", ORGANIZER: "Nhà tổ chức", STAFF: "Nhân viên" };
+// Thanh tab chỉ giữ trang chính và trang làm việc của vai trò; trang cá nhân nằm trong menu tài khoản
 const BASE: Item[] = [["/", "Trang chủ"], ["/events", "Sự kiện"], ["/artists", "Nghệ sĩ"]];
-const WORK: Record<string, Item[]> = {
+const WORK: Record<string, Item[]> = { // Admin, Organizer, Staff đang xem trang khách: một tab để quay về trang làm việc
   CUSTOMER: [["/tickets", "Vé của tôi"]], ORGANIZER: [["/organizer", "Trang quản lý"]],
   STAFF: [["/staff", "Trang check-in"]], ADMIN: [["/admin", "Trang quản trị"]],
 };
@@ -26,7 +27,7 @@ export function Header() {
     load(); addEventListener(ME_CHANGED, load); return () => removeEventListener(ME_CHANGED, load);
   }, []);
   useEffect(() => { setOpen(false); setMenu(false); }, [path]);
-  useEffect(() => {
+  useEffect(() => { // bấm ra ngoài hoặc nhấn Esc thì đóng menu tài khoản
     if (!menu) return;
     const out = (e: Event) => { if (!box.current?.contains(e.target as Node)) setMenu(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setMenu(false); trigger.current?.focus(); } };
@@ -35,7 +36,7 @@ export function Header() {
   }, [menu]);
   async function logout() { await fetch("/api/auth/logout", { method: "POST" }); location.href = "/"; }
   const links: Item[] = [...BASE, ...(me ? WORK[me.role] ?? [] : [])];
-  const mine = me ? accountLinks(me.role).filter(([h]) => !links.some(([x]) => x === h)) : [];
+  const mine = me ? accountLinks(me.role).filter(([h]) => !links.some(([x]) => x === h)) : []; // không lặp mục đã có trên thanh tab
   const active = (h: string) => (h === "/" ? path === "/" : path === h || path.startsWith(h + "/"));
   const tab = ([h, t]: Item) => <Link key={h} href={h} onClick={() => setOpen(false)} aria-current={active(h) ? "page" : undefined}
     className={"whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition lg:rounded-full lg:px-4 lg:py-2 " + (active(h) ? "bg-gradient-to-br from-[#8E35F5] to-[#B04DF5] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25)]" : "text-soft hover:bg-white/10 hover:text-white")}>{t}</Link>;

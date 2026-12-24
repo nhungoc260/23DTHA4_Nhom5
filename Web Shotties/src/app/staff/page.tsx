@@ -20,10 +20,10 @@ export default function Staff() {
     if (!scan) return; let stop = false; let stream: MediaStream | undefined; const sleep = (ms: number) => new Promise((s) => setTimeout(s, ms)), gate = createScanGate();
     (async () => {
       try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); } catch { setMsg("Chưa được cấp quyền camera hoặc trình duyệt không hỗ trợ. Hãy nhập mã vé."); setScan(false); return; }
-      if (stop) { stream.getTracks().forEach((t) => t.stop()); return; }
+      if (stop) { stream.getTracks().forEach((t) => t.stop()); return; } // đã bấm dừng trong lúc chờ cấp quyền
       try {
         video.current!.srcObject = stream; await video.current!.play();
-        const BD = (window as any).BarcodeDetector, det = BD ? new BD({ formats: ["qr_code"] }) : null;
+        const BD = (window as any).BarcodeDetector, det = BD ? new BD({ formats: ["qr_code"] }) : null; // Safari trên iPhone chưa có BarcodeDetector: dùng jsQR giải mã từng khung hình
         const jsQR = det ? null : (await import("jsqr")).default; const ctx = canvas.current!.getContext("2d", { willReadFrequently: true })!;
         while (!stop) {
           let value: string | undefined; const v = video.current!;

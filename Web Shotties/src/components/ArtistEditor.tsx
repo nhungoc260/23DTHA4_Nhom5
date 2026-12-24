@@ -17,6 +17,7 @@ export function ArtistEditor({ id, onClose, onChanged }: { id: string; onClose: 
     const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: data ? JSON.stringify(data) : undefined }); setBusy(false);
     if (!r.ok) { setErr((await r.json()).error); return false; } onChanged(); return true;
   }
+  // ảnh cũ không nằm trên Cloudinary (dữ liệu mẫu) thì không gửi lại, để máy chủ giữ nguyên
   const payload = () => ({ name: f.name, genre: f.genre, bio: f.bio, ...(f.imageUrl === (a?.imageUrl ?? "") ? {} : { imageUrl: f.imageUrl }) });
   async function upload(file: File) {
     setErr(""); setOk(""); setBusy(true); const fd = new FormData(); fd.append("file", file);

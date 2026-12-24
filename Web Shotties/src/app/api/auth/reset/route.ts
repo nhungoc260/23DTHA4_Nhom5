@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" }, { status: 400 });
   const hash = createHash("sha256").update(p.data.token).digest("hex"), passwordHash = await hashPassword(p.data.password);
   const ok = await prisma.$transaction(async (tx) => {
-    const used = await tx.passwordReset.updateMany({ where: { tokenHash: hash, usedAt: null, expiresAt: { gt: new Date() } }, data: { usedAt: new Date() } });
+    const used = await tx.passwordReset.updateMany({ where: { tokenHash: hash, usedAt: null, expiresAt: { gt: new Date() } }, data: { usedAt: new Date() } }); // dùng một lần
     if (used.count === 0) return false;
     const r = await tx.passwordReset.findUniqueOrThrow({ where: { tokenHash: hash } });
     await tx.user.update({ where: { id: r.userId }, data: { passwordHash } }); return r.userId;

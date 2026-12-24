@@ -15,6 +15,7 @@ export default function QrPay() {
     setBusy("");
   }, [code]);
   useEffect(() => { send("info"); }, [send]);
+  // data-shell: ẩn thanh đầu trang, chân trang và khung chat để màn hình điện thoại chỉ còn việc thanh toán
   return <div data-shell className="mx-auto min-h-screen w-full max-w-md px-4 py-5">
     <main className="card p-5 text-center">
       {!d && !err && <p role="status">Đang tải đơn hàng...</p>}

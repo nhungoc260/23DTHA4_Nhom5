@@ -9,7 +9,7 @@ export default function Admin() {
   const [rf, setRf] = useState({ email: "", role: "ORGANIZER" }); const [af, setAf] = useState({ email: "", eventId: "" });
   const load = useCallback(async () => {
     const r = await fetch("/api/admin/events"); if (r.ok) setList(await r.json()); else { setErr((await r.json()).error); setList([]); }
-    fetch("/api/admin/stats").then((s) => (s.ok ? s.json() : null)).then(setStats).catch(() => setStats(null));
+    fetch("/api/admin/stats").then((s) => (s.ok ? s.json() : null)).then(setStats).catch(() => setStats(null)); // số liệu tổng quan chỉ để xem, lỗi thì bỏ qua
   }, []);
   useEffect(() => { load(); }, [load]);
   async function post(url: string, data: object) { setErr(""); setOk(""); const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); const j = await r.json(); if (r.ok) { setOk("Đã thực hiện"); load(); } else setErr(j.error); }

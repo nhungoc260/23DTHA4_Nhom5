@@ -11,13 +11,15 @@ async function run(paymentId: string, actorId: string, reason: string) {
     if (!ref) return "invalid" as const;
     await lockBooking(tx, ref.bookingId);
     const p = await tx.payment.findUnique({ where: { id: paymentId }, include: { booking: { include: { ticketType: { include: { event: true } } } } } });
-    if (!p || p.status !== "NEEDS_REVIEW" || p.booking.ticketType.event.status === "CANCELLED") return "invalid" as const;
+    if (!p || p.status !== "NEEDS_REVIEW" || p.booking.ticketType.event.status === "CANCELLED") return "invalid" as const; // sự kiện đã hủy: hoàn tiền thay vì xác nhận
     const b = p.booking;
     if (b.status !== "PENDING" && b.status !== "EXPIRED") return "invalid" as const;
+    // Loại vé có sơ đồ: đơn phải còn đủ ghế của mình. Ghế đã bị người khác lấy sau khi hết hạn thì không xác nhận được (hoàn tiền).
+    // Thứ tự khóa giống lúc giữ vé (loại vé trước, ghế sau) để hai bên không khóa chéo nhau.
     const seated = !!b.ticketType.seatRows;
     if (b.status === "PENDING") await tx.ticketType.update({ where: { id: b.ticketTypeId }, data: { held: { decrement: b.quantity }, sold: { increment: b.quantity } } });
     else { const n = await tx.$executeRaw`UPDATE "TicketType" SET sold = sold + ${b.quantity} WHERE id = ${b.ticketTypeId} AND total - sold - held >= ${b.quantity}`; if (n === 0) return "no_stock" as const; }
-    const seats = seated ? await ownedSeats(tx, b.id) : [];
+    const seats = seated ? await ownedSeats(tx, b.id) : []; // đọc lại sau khi đã khóa dòng loại vé (mọi lần giữ ghế đều đi qua khóa này)
     if (seated && seats.length !== b.quantity) throw new SeatsLost();
     await tx.booking.update({ where: { id: b.id }, data: { status: "CONFIRMED" } });
     await tx.payment.update({ where: { id: p.id }, data: { status: "SUCCESS", note: addNote(p.note, `Xác nhận thủ công: ${reason}`) } });
@@ -44,13 +46,14 @@ export async function refundPayment(paymentId: string, actorId: string, reason: 
         await tx.auditLog.create({ data: { actorId, action: "PAYMENT_REFUND", entity: "Payment", entityId: p.id, detail: reason } });
         return "refunded" as const;
       };
+      // Tiền đã về nhưng chưa phát vé (đến muộn, sai số tiền, sự kiện hủy): đóng đơn, trả vé đang giữ nếu còn.
       if (p.status === "NEEDS_REVIEW" && p.booking.status !== "CONFIRMED" && p.booking.status !== "REFUNDED") {
         if (p.booking.status === "PENDING") await tx.ticketType.update({ where: { id: p.booking.ticketTypeId }, data: { held: { decrement: p.booking.quantity } } });
         return done();
       }
       if (p.status !== "SUCCESS" || p.booking.status !== "CONFIRMED") return "invalid" as const;
       const u = await tx.ticket.updateMany({ where: { bookingId: p.bookingId, status: { in: ["VALID", "CANCELLED"] } }, data: { status: "REFUNDED" } });
-      if (u.count !== p.booking.quantity) throw new Used();
+      if (u.count !== p.booking.quantity) throw new Used(); // có vé đã check-in: hủy cả giao dịch
       await tx.ticketType.update({ where: { id: p.booking.ticketTypeId }, data: { sold: { decrement: p.booking.quantity } } });
       return done();
     });

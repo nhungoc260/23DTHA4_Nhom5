@@ -61,7 +61,7 @@ export default function Pay() {
     const r = await fetch("/api/bookings/" + code); const j = await r.json();
     if (r.ok) setD(j); else setErr(j.error);
   }, [code]);
-  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, [load]); // tự cập nhật khi webhook xác nhận
   useEffect(() => { if (!d) return; const tick = () => setLeft(Math.max(0, Math.floor((new Date(d.expiresAt).getTime() - Date.now()) / 1000))); tick(); const t = setInterval(tick, 1000); return () => clearInterval(t); }, [d]);
   async function payVnpay() { const r = await fetch("/api/payments/vnpay/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) }); const j = await r.json(); if (r.ok) location.href = j.url; else setErr(j.error); }
   const [going, setGoing] = useState(""); const [payErr, setPayErr] = useState("");
@@ -69,7 +69,7 @@ export default function Pay() {
     setGoing(gateway); setPayErr("");
     try { const r = await fetch("/api/payments/gateway/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, gateway }) }); const j = await r.json(); if (r.ok) { location.href = j.url; return; } setPayErr(j.error); }
     catch { setPayErr("Không kết nối được, vui lòng thử lại"); }
-    setGoing("");
+    setGoing(""); // lỗi của một cổng không che mã QR và các cách thanh toán khác
   }
   if (err) return <p role="alert" className="card mx-auto mt-10 max-w-lg p-6 text-center">{err}</p>;
   if (!d) return <main role="status" aria-label="Đang tải đơn hàng" className="mx-auto mt-8 grid max-w-4xl gap-4 md:grid-cols-2"><Skeleton className="h-80" /><Skeleton className="h-80" /></main>;

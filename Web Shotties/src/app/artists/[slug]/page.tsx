@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function ArtistPage({ params }: { params: Promise<{ slug: string }> }) {
   const a = await prisma.artist.findUnique({ where: { slug: (await params).slug }, include: { events: { include: { event: true } } } });
   if (!a) notFound();
-  const events = a.events.map((x) => x.event).filter((e) => e.status === "PUBLISHED").sort((x, y) => x.startsAt.getTime() - y.startsAt.getTime());
+  const events = a.events.map((x) => x.event).filter((e) => e.status === "PUBLISHED").sort((x, y) => x.startsAt.getTime() - y.startsAt.getTime()); // khán giả chỉ thấy sự kiện đang mở
   return <main className="mx-auto max-w-4xl py-8"><Link href="/artists" className="text-sm text-azure underline">Tất cả nghệ sĩ</Link>
     <div className="card mt-3 flex items-center gap-5 p-5 md:p-6">
       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full md:h-28 md:w-28">{a.imageUrl ? <img src={a.imageUrl} alt={a.name} className="h-full w-full object-cover" /> : <Poster slug={a.slug} title={a.name} className="!aspect-square !h-full !w-full !rounded-none" showTitle={false} />}</div>

@@ -1,3 +1,6 @@
+// Khóa khi đổi cấu trúc sự kiện. Thứ tự: Event trước, rồi TicketType.
+// Hủy sự kiện cũng ghi Event trước rồi mới tới loại vé, nên hai bên không khóa chéo nhau.
+// Giữ vé và chốt thanh toán không ghi Event (chỉ khóa ngoại, tương thích với FOR NO KEY UPDATE).
 import { createHash } from "crypto";
 import type { Prisma } from "@prisma/client";
 

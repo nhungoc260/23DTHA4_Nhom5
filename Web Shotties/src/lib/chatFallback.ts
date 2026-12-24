@@ -1,6 +1,9 @@
+// Trả lời khi chưa kết nối AI: tìm sự kiện theo tên, thành phố, nghệ sĩ trong câu hỏi.
+// Không khớp gì cụ thể thì liệt kê các sự kiện sắp diễn ra, không trả lời "không tìm thấy" cho câu hỏi chung.
 export type FallbackEvent = { title: string; city: string; startsAt: Date; artists: string[]; priceFrom: number | null };
 export const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 export const CITY_GROUPS = [["ho chi minh", "hcm", "tphcm", "tp hcm", "sai gon", "saigon"], ["ha noi", "hanoi"], ["da nang", "danang"]];
+// từ quá chung, xuất hiện trong nhiều câu hỏi nên không dùng để khớp
 export const COMMON = new Set(["minh", "muon", "tim", "ve", "concert", "su", "kien", "show", "dem", "nhac", "live", "o", "tai", "co", "khong", "gia", "bao", "nhieu", "mua", "xem", "cho", "toi", "nao", "gi", "festival", "night", "nights", "the", "dien"]);
 const has = (hay: string, needle: string) => (" " + hay + " ").includes(" " + needle + " ");
 

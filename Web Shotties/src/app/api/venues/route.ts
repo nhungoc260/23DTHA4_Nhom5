@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const g = await requireRole("ORGANIZER", "ADMIN"); if ("res" in g) return g.res;
   const p = venueBody.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: VENUE_ERROR }, { status: 400 });
-  const v = await prisma.venue.create({ data: { ...p.data, createdById: g.user.id, status: g.user.role === "ADMIN" ? "APPROVED" : "PENDING" } });
+  const v = await prisma.venue.create({ data: { ...p.data, createdById: g.user.id, status: g.user.role === "ADMIN" ? "APPROVED" : "PENDING" } }); // Organizer gửi thì chờ duyệt
   await audit(g.user.id, "VENUE_CREATE", "Venue", v.id);
   return NextResponse.json({ id: v.id, status: v.status });
 }
