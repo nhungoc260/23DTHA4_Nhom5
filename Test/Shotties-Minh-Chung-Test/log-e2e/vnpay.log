@@ -1,0 +1,21 @@
+PASS API đơn báo VNPay đã cấu hình
+PASS người khác không tạo được URL VNPay cho đơn này (404)
+PASS chưa đăng nhập không tạo được URL (401)
+PASS trang thanh toán có nút VNPay
+PASS đồng hồ giữ vé hiện thời gian còn lại ngay khi mở trang (không phải 0:00) | Trang chủ Sự kiện Nghệ sĩ Vé của tôi 1 T Test ✓ Chọn vé 2 Thanh toán 3 Nhận vé Quét mã để thanh toán  500.000đ  Bạn đang mở web trên localhost nên điệ
+PASS trình duyệt chuyển sang URL VNPay sandbox | https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=50000000&vnp_Comma
+PASS URL: số tiền nhân 100, mã đơn trong TxnRef
+PASS chữ ký của URL khớp với chữ ký tính độc lập bằng Python | f949c61c5a0590677757f1f3eac6a2f041f6fcdd9d4bae71ddba10ea78d493462bd295a7c9a711c0c5819c19797bdda0ef763a35677ff044862c8332520e5164
+PASS hạn thanh toán VNPay khớp hạn giữ vé
+PASS IPN chữ ký sai -> 97
+PASS IPN sai số tiền -> 04
+PASS IPN không có đơn -> 01
+PASS IPN thất bại -> 00, chưa có vé, đơn vẫn chờ
+PASS trang quay về với chữ ký giả: báo không xác thực, không có vé
+PASS quay về thành công: chuyển về trang đơn và hiện Thanh toán thành công | http://localhost:3100/pay/SHTD2D9742B?vnpay=ok
+PASS đã phát hành đúng 1 vé | 1
+PASS IPN gọi sau khi đã xác nhận -> 02, không thêm vé
+PASS mở lại trang quay về không tạo vé trùng
+PASS quay về thất bại: về trang đơn, báo chưa thành công, nút thử lại
+PASS quay về thất bại: không phát hành vé
+TỔNG: 20 kiểm tra, 0 lỗi []

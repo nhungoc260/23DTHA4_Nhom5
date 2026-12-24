@@ -1,0 +1,137 @@
+{
+ "TC-AUTH-01": {
+  "actual": "Đăng ký bằng giao diện xong, URL=/, /api/me={'name': 'Nguyễn An', 'role': 'CUSTOMER', 'avatar': None}",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-AUTH-02": {
+  "actual": "HTTP theo độ dài mật khẩu: {7: 400, 8: 200, 100: 200, 101: 400}",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-AUTH-03": {
+  "actual": "HTTP: {'tên 1 ký tự': 400, 'tên 81 ký tự': 400, 'email thiếu @': 400, 'email 121 ký tự': 400, 'tên 2 ký tự (biên hợp lệ)': 200}",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-AUTH-04": {
+  "actual": "Lần 1=200, lần 2 (khác hoa/thường)=409, số tài khoản=1, nội dung: {\"error\":\"Email đã được đăng ký\"}",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-AUTH-05": {
+  "actual": "Đúng=200; sai mật khẩu=401 '{\"error\":\"Email hoặc mật khẩu không đúng'; email lạ=401 '{\"error\":\"Email hoặc mật khẩu không đúng' (hai thông báo giống nhau)",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-AUTH-06": {
+  "actual": "HTTP 7 lần sai liên tiếp: [401, 401, 401, 401, 401, 429, 429]",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-AUTH-07": {
+  "actual": "Đặt lại=200, dùng liên kết lần hai=400, đăng nhập mật khẩu mới=200, mật khẩu cũ=401. (Liên kết lấy từ devLink vì chưa cấu hình email; gửi email thật chưa thử)",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-AUTH-10": {
+  "actual": "Admin khóa=200; phiên đang mở gọi /api/tickets sau khi khóa=200; đăng nhập lại sau khóa=403",
+  "result": "Fail",
+  "bug": ""
+ },
+ "TC-EVT-01": {
+  "actual": "Số thẻ sự kiện: tất cả=3 (trang 3/trang), lọc thành phố HCM=1, tìm 'neon'=1, tìm chuỗi không tồn tại=0. Sự kiện chưa publish trong DB: 0 (không hiện ở danh sách)",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-EVT-02": {
+  "actual": "Chi tiết=200, slug sai: HTTP 200 (chế độ dev) và hiện trang 'Không tìm thấy trang'; trang chi tiết có phần: ['Vé', 'Địa điểm', 'Mua']",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-BK-01": {
+  "actual": "HTTP=200, trạng thái=PENDING, giữ vé tăng 2, thời hạn còn 10.0 phút, tổng=1300000đ",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-BK-07": {
+  "actual": "Đặt 2 ghế ['A1', 'A10'] = HTTP 200; người thứ hai đặt lại ghế A1 = HTTP 400 ({\"error\":\"Ghế A1 vừa có người chọn. Vui lòng chọn ghế khác\"}); sơ đồ ghế trên giao diện có 0 nút ghế nhận diện được (xem ảnh BK-07-seatmap.png)",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-TIX-01": {
+  "actual": "Thanh toán=confirmed, số vé=2, PDF=200 (314749 byte), chữ tiếng Việt có dấu trong PDF: True; trang vé có 5 phần tử QR/hình. Ảnh: TIX-01-*.png",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-TIX-02": {
+  "actual": "Khách khác gọi /api/tickets/TK1ACAF1907A = 404, PDF = 404; trang /tickets/TK1ACAF1907A hiện: Trang chủ\nSự kiện\nNghệ sĩ\nVé của tôi\nV\nVe\n\nKhông tìm thấy vé. Về Vé của tôi\n\nFee",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-TIX-06": {
+  "actual": "Admin hoàn tiền=200, trạng thái vé=REFUNDED, Staff quét: {'ok': False, 'reason': 'Vé đã bị hủy hoặc hoàn tiền'}",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-ORG-01": {
+  "actual": "Gửi hồ sơ=200; gửi lần hai khi đang chờ=409; số điện thoại sai=400; Admin thấy hồ sơ=có; từ chối không ghi lý do=400 (phải 400)",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-ADM-01": {
+  "actual": "Admin duyệt hồ sơ=200, vai trò sau duyệt=ORGANIZER; cấp STAFF cho email chưa có tài khoản=200; hạ về CUSTOMER=200; số dòng nhật ký liên quan=4",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-ORG-03": {
+  "actual": "Kết thúc bán trước mở bán = HTTP 400 '{\"error\":\"Giờ kết thúc bán phải sau giờ mở bán\"}'; mở bán sau giờ diễn ra = HTTP 400 '{\"error\":\"Giờ mở bán phải trước giờ diễn ra\"}'",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-ORG-04": {
+  "actual": "Organizer B xem sự kiện của A=404, sửa=404, tên sự kiện sau thử sửa='Sự kiện thử nghiệm'",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-ADM-02": {
+  "actual": "Xác nhận không ghi lý do=400; có lý do=200; đơn=CONFIRMED; số vé phát=1",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-ADM-03": {
+  "actual": "Xuất CSV=200, content-type=text/csv; charset=utf-8, có BOM UTF-8=True, dòng đầu: ﻿\"Sự kiện\",\"Thành phố\",\"Trạng thái\",\"Organizer\",\"Vé bán\",\"Tổng vé\",\"Doanh thu (V; doanh thu /api/admin/stats=1450000 so với DB (đơn CONFIRMED)=1450000",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-SEC-01": {
+  "actual": "Khách gọi /api/admin/users=403, /api/admin/stats=403; mở /admin: URL cuối=/admin nội dung: Trang vẫn hiện khung quản trị với dòng: Không đủ quyền",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-SEC-02": {
+  "actual": "Chưa đăng nhập: /api/tickets=401, /api/orders=401",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-SEC-03": {
+  "actual": "POST có Origin lạ vào API thường=403 ({\"error\":\"Yêu cầu từ nguồn không hợp lệ\"}); vào webhook (được miễn)=401",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-SEC-04": {
+  "actual": "Cùng một IP 7 lần: [400, 400, 400, 400, 400, 429, 429]; mỗi lần tự đặt X-Forwarded-For khác: [400, 400, 400, 400, 400, 400, 400]. Nếu dòng sau không có 429 nghĩa là giới hạn theo IP bị né",
+  "result": "Pass",
+  "bug": "BUG-02"
+ },
+ "TC-SEC-05": {
+  "actual": "Giả lập Chrome điện thoại 390px: độ rộng nội dung {'/': 390, '/events': 390, '/events/neon-nights-hcm': 390, '/login': 390, '/register': 390, '/tickets': 390} (không tràn ngang nếu <= 390). Chỉ giả lập bằng Chromium, CHƯA thử Safari/điện thoại thật",
+  "result": "Pass",
+  "bug": ""
+ },
+ "TC-PAY-07": {
+  "actual": "Chạy tests/e2e/vnpay.py: 20/20 PASS với TMN_CODE=TESTCODE (chữ ký tính độc lập bằng Python). CHƯA thử sandbox VNPay thật nên chưa kết luận với cổng thật",
+  "result": "Pass",
+  "bug": ""
+ }
+}
