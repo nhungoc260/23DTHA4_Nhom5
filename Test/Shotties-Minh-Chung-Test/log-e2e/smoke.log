@@ -1,0 +1,40 @@
+PASS chưa đăng nhập gọi /api/tickets -> 401
+PASS customer gọi /api/admin/stats -> 403
+PASS organizer gọi /api/admin/events -> 403
+PASS customer gọi /api/staff/checkin -> 403
+PASS trang chủ hiện 3 sự kiện từ database | 3
+PASS trang sự kiện có sơ đồ khu vực
+PASS mua khi chưa vào hàng chờ bị chặn
+PASS được vào lượt mua từ hàng chờ
+PASS tạo đơn và chuyển sang trang thanh toán | SHT26DD7402
+PASS trang thanh toán có QR thử, không có nút tự báo thành công
+PASS thất bại: vẫn chưa có vé
+PASS thanh toán thành công hiện trên trang
+PASS đã phát hành đúng 1 vé có QR | 1
+PASS tải PDF vé | 200
+PASS người khác không tải được PDF vé này
+PASS trang Vé của tôi hiện vé
+PASS staff check-in lần 1 thành công | {'ok': True, 'event': 'Neon Nights Live', 'code': 'TK086D425B50', 'seat': None}
+PASS quét lại bị từ chối (đã dùng) | {'ok': False, 'reason': 'Vé đã được sử dụng'}
+PASS vé không tồn tại bị từ chối
+PASS admin: doanh thu và vé bán đúng | {'ticketsSold': 1, 'revenueVnd': 800000, 'orders': 1, 'confirmed': 1}
+PASS tổng vé vượt sức chứa khu bị từ chối
+PASS organizer tạo sự kiện -> PENDING_APPROVAL | {"id":"34231d1e-b06c-482f-a772-235f053113f5","status":"PENDING_APPROVAL"}
+PASS organizer khác không thấy sự kiện này
+PASS organizer không tự publish được
+PASS không publish khi chưa duyệt (409)
+PASS admin duyệt
+PASS admin publish
+PASS sự kiện mới hiện ở trang chủ sau publish | 4
+PASS mobile 390px home không tràn ngang | 390
+PASS mobile 390px event không tràn ngang | 390
+PASS mobile 390px tickets không tràn ngang | 390
+PASS trang /admin tải được, không lỗi JS
+FAIL trang /admin/reports tải được, không lỗi JS
+PASS trang /admin/users tải được, không lỗi JS
+PASS trang /admin/artists tải được, không lỗi JS
+PASS trang /organizer tải được, không lỗi JS
+PASS trang /organizer/new tải được, không lỗi JS
+PASS trang /staff tải được, không lỗi JS
+PASS không có lỗi JS trên luồng khách
+TỔNG: 39 kiểm tra, 1 lỗi ['trang /admin/reports tải được, không lỗi JS']

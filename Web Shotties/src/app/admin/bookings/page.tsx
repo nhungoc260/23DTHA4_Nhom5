@@ -1,0 +1,3 @@
+"use client";
+import { DataTable, dt, money } from "@/components/DataTable";
+export default function P() { return <main><h1 className="mb-3 text-4xl">Đơn hàng</h1><DataTable url="/api/admin/bookings" search="Tìm mã đơn hoặc email" cols={[{ key: "createdAt", label: "Thời gian", fmt: dt }, { key: "code", label: "Mã đơn" }, { key: "email", label: "Khách" }, { key: "event", label: "Sự kiện" }, { key: "ticketType", label: "Loại vé" }, { key: "quantity", label: "SL" }, { key: "totalVnd", label: "Tổng", fmt: money }, { key: "status", label: "Đơn" }, { key: "payment", label: "Thanh toán" }]} /></main>; }
